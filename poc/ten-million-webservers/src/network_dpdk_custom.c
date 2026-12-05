@@ -1,3 +1,4 @@
+// [TAG: DPDK_C_SHIM]
 // Single-threaded DPDK adapter with loaned RX mbufs and batched TX packets.
 #include <rte_cycles.h>
 #include <rte_eal.h>
@@ -16,6 +17,7 @@ static uint64_t deadline, retry_at, delay_cycles, retry_cycles;
 static const unsigned batch = RTE_DIM(burst);
 static struct rte_mbuf *rx_loan, *tx_loan;
 
+// [TAG: DPDK_FLUSH]
 static void packetio_flush(void)
 {
     unsigned count = tail - head;
@@ -32,6 +34,7 @@ static void packetio_flush(void)
         retry_at = now + retry_cycles;
 }
 
+// [TAG: DPDK_INIT]
 void packetio_init(uint8_t mac[6])
 {
     char *args[] = {"packetio", "-l", "0", "-a", "0000:00:02.0", "--no-telemetry",
@@ -54,6 +57,7 @@ void packetio_init(uint8_t mac[6])
     memcpy(mac, address.addr_bytes, 6);
 }
 
+// [TAG: DPDK_RX]
 unsigned packetio_rx_view(uint8_t *scratch, unsigned size, const uint8_t **frame)
 {
     if (rx_loan) {
@@ -79,6 +83,7 @@ unsigned packetio_rx_view(uint8_t *scratch, unsigned size, const uint8_t **frame
     return *frame ? len : 0;
 }
 
+// [TAG: DPDK_TX]
 uint8_t *packetio_tx_begin(unsigned len)
 {
     if (tail - head == OUTPUT_CAPACITY)
@@ -95,6 +100,7 @@ uint8_t *packetio_tx_begin(unsigned len)
     return room;
 }
 
+// [TAG: DPDK_TX_END]
 void packetio_tx_end(void)
 {
     if (head == tail)
@@ -105,6 +111,7 @@ void packetio_tx_end(void)
         packetio_flush();
 }
 
+// [TAG: DPDK_CLOSE]
 void packetio_close(void)
 {
     rte_pktmbuf_free(rx_loan);

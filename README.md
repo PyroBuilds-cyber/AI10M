@@ -1,3 +1,4 @@
+<!-- [TAG: DOC_README] -->
 # AI10M
 
 LLM solves all kind of possible programming problems, so only tasks that are left for human are impossible. 

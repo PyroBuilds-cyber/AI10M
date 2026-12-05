@@ -1,3 +1,4 @@
+# [TAG: CARGO_WEBSERVERS]
 [package]
 name = "ten-million-webservers"
 edition = "2024"

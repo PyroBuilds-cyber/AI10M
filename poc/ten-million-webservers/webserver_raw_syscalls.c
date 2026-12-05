@@ -1,3 +1,4 @@
+// [TAG: BASELINE_RAW_SYSCALLS]
 #include <arpa/inet.h>
 #include <asm/unistd.h>
 #include <sys/socket.h>
@@ -11,6 +12,7 @@ it inside a Rust using global_asm with manual rewrite of syscalls. Functionality
 wise it's almost the same
 */
 
+// [TAG: BASELINE_RAW_SYSCALL]
 static inline long raw_syscall(long number, long a0, long a1, long a2, long a3)
 {
     register long x8 __asm__("x8") = number;
@@ -27,6 +29,7 @@ static inline long raw_syscall(long number, long a0, long a1, long a2, long a3)
     return x0;
 }
 
+// [TAG: BASELINE_RAW_MAIN]
 int main(int argc, char **argv)
 {
     (void)argc;

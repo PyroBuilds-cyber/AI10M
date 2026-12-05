@@ -1,3 +1,4 @@
+/* [TAG: LFI_LINKER_LAYOUT] */
 /* One RX host page, including ELF/program headers. Slots start at 0x9000. */
 ENTRY(_start)
 PHDRS { code PT_LOAD FILEHDR PHDRS FLAGS(5); }

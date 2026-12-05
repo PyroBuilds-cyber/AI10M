@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
+# [TAG: CLIENT_LOAD]
 set -euo pipefail
 cd "$(dirname "$0")"
 
 config=../../bin/ten-million-webservers-vm/ssh_config
+# [TAG: CLIENT_LISTENER_COUNT]
 listeners=$(ssh -F "$config" server 'sed -n "s/^ready listeners=//p" ~/ten-million-webservers/server.log')
 [[ $listeners =~ ^[0-9]+$ ]]
 ssh -F "$config" client bash -s -- "$listeners" "${DURATION:-12}" "${CONCURRENCY:-256}" <<'CLIENT'
 set -euo pipefail
 cd /home/ubuntu/ten-million-webservers
+# [TAG: CLIENT_URLS]
 awk -v n="$1" 'BEGIN {
     for (i=0; i<n; i++) {
         ip=171966465+i; # 10.64.0.1 + i

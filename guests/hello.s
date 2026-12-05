@@ -1,3 +1,4 @@
+// [TAG: GUEST_HELLO]
 // Print "Hello" once, then exit with status 0.
 .global _start
 _start:

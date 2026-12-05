@@ -1,3 +1,4 @@
+<!-- [TAG: DOC_GUESTS] -->
 # Guests
 
 ARM64 Linux guests used in the runtime and scheduler experiments.

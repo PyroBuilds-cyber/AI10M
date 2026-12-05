@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# [TAG: VM_PROVISION]
 # Provision both VMs once; run the server and client scripts in separate terminals.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -44,6 +45,7 @@ NET
     -default-volume-name cidata -o "$state/seed.iso" "$state/seed"
 
 
+# [TAG: VM_CREATE]
 create_vm() {
     local role=$1 cores=1 port=2238 octet=1 link=on
     if [[ $role == client ]]; then cores=3; port=2239; octet=2; link=off; fi
@@ -65,6 +67,7 @@ create_vm() {
     until ssh_vm "$role" true 2>/dev/null; do sleep 1; done
 }
 
+# [TAG: VM_CONFIGURE]
 configure_vm() {
     COPYFILE_DISABLE=1 tar --no-xattrs -cf - Cargo.toml build.rs src kernel.config -C "$repo" Cargo.lock |
         ssh_vm "$1" "mkdir -p '$guest'; tar -mxf - -C '$guest'"
@@ -112,6 +115,7 @@ sudo rm -f /etc/cloud/cloud-init.disabled
 
 # Restore the client's network namespace at boot. Its NIC has MAC suffix 02.
 sudo mkdir -p /var/lib/cloud/scripts/per-boot
+# [TAG: CLIENT_NETNS]
 sudo tee /var/lib/cloud/scripts/per-boot/ten-million-network >/dev/null <<'NETWORK'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -133,6 +137,7 @@ NETWORK
 sudo chmod +x /var/lib/cloud/scripts/per-boot/ten-million-network
 
 # The server start command selects and configures its packet backend.
+# [TAG: SERVER_SCRIPT]
 cat > server.sh <<'SERVER'
 set -euo pipefail
 cd /home/ubuntu/ten-million-webservers

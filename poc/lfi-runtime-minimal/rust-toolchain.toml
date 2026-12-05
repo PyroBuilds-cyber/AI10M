@@ -1,3 +1,4 @@
+# [TAG: TOOLCHAIN_LFI]
 [toolchain]
 channel = "1.88.0"
 profile = "minimal"

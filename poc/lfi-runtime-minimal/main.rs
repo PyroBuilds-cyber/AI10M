@@ -1,3 +1,4 @@
+// [TAG: LFI_RUNTIME]
 //! A tiny Linux/ARM64 host for one specific LFI guest: print(getpid()); ppoll().
 //!
 //! The Makefile compiles this file twice: `--cfg guest` emits the guest assembly;
@@ -13,6 +14,7 @@
 
 // This is the original, native guest. lfi-rewrite replaces each `svc` with a
 // call through [x27]. The host loads the resulting ELF, not these native bytes.
+// [TAG: LFI_GUEST]
 #[cfg(guest)]
 core::arch::global_asm!(
     r#"
@@ -67,6 +69,7 @@ _start:
  * Our slot addresses are not such bases, so that formula does not apply.
  */
 
+// [TAG: LFI_HOST]
 #[cfg(not(guest))]
 mod host {
     use core::{
@@ -76,6 +79,7 @@ mod host {
 
     // link.ld keeps the entire host in [0x8000, 0x9000). Packing the slot array
     // immediately after it minimizes both resident pages and page-table levels.
+    // [TAG: LFI_SLOT_ARRAY]
     const SANDBOX_BASE: usize = 0x9000;
     const SLOT_BYTES: usize = 8;
     const PAGE_BYTES: usize = 4096;
@@ -166,7 +170,9 @@ finish:
     );
 
     unsafe extern "C" {
+        // [TAG: LFI_GATE]
         fn gate();
+        // [TAG: LFI_FINISH]
         fn finish(count: usize, completed: usize, last_pid: usize, keep_end: usize) -> !;
     }
 
@@ -185,6 +191,7 @@ finish:
     // Linux ARM64 ABI: x8 selects a syscall; x0..x5 carry arguments; x0 returns
     // the result or a negative errno. These are HOST syscalls, unlike dispatch.
     #[inline(always)]
+    // [TAG: LFI_HOST_SYSCALL]
     unsafe fn syscall(number: usize, args: [usize; 6]) -> usize {
         let result: usize;
         asm!(
@@ -201,6 +208,7 @@ finish:
 
     // No PID map, FD table, or allocation: identity comes directly from x27.
     #[no_mangle]
+    // [TAG: LFI_DISPATCH]
     pub unsafe extern "C" fn dispatch(sandbox: usize, number: usize, value: usize) -> usize {
         match number {
             172 => (sandbox - SANDBOX_BASE) / SLOT_BYTES + 1,
@@ -229,6 +237,7 @@ finish:
     }
 
     #[no_mangle]
+    // [TAG: LFI_MAIN]
     pub unsafe extern "C" fn main(initial_sp: *const usize) -> ! {
         // Usage: runtime GUEST_ELF COUNT. Read argv directly; no std startup.
         need(*initial_sp == 3);
@@ -301,6 +310,7 @@ finish:
         finish(count, count, count, SANDBOX_BASE + size);
     }
 
+    // [TAG: LFI_PANIC]
     #[panic_handler]
     fn panic(_: &PanicInfo) -> ! {
         exit()

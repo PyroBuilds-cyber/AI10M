@@ -1,7 +1,9 @@
+// [TAG: RAW_SCHEDULER]
 extern crate libc;
 
 use std::cell::{Cell, UnsafeCell};
 
+// [TAG: RAW_GUEST_ASM]
 std::arch::global_asm!(
     r#"
 .global cruncher, reporter, guests_end, enter_guest, resume_main
@@ -68,10 +70,12 @@ unsafe extern "C" {
     fn cruncher();
     fn reporter();
     fn guests_end();
+    // [TAG: RAW_ENTER_GUEST]
     fn enter_guest(main_sp: *mut usize, pc: u64, task: *const Task) -> u64;
 }
 
 #[repr(C)]
+// [TAG: RAW_TASK]
 struct Task {
     pc: u64,
     regs: [u64; 32], // x0-x30; slot 31 is unused.
@@ -79,6 +83,7 @@ struct Task {
     finished: bool,
 }
 impl Task {
+    // [TAG: RAW_TASK_NEW]
     fn new(entry: unsafe extern "C" fn()) -> Self {
         Self {
             pc: entry as usize as u64,
@@ -89,6 +94,7 @@ impl Task {
     }
 }
 
+// [TAG: RAW_WORKER]
 struct Worker {
     tasks: UnsafeCell<Vec<Task>>,
     current: Cell<usize>,
@@ -98,6 +104,7 @@ struct Worker {
 }
 
 impl Worker {
+    // [TAG: RAW_WORKER_NEW]
     unsafe fn new(tasks: Vec<Task>) -> Box<Self> {
         let worker = Box::new(Self {
             current: Cell::new(tasks.len().saturating_sub(1)),
@@ -110,6 +117,7 @@ impl Worker {
         worker
     }
 
+    // [TAG: RAW_TIMER]
     unsafe fn start_timer(&self) {
         let stack = libc::stack_t {
             ss_sp: self.signal_stack.get().cast(),
@@ -146,6 +154,7 @@ impl Worker {
         );
     }
 
+    // [TAG: RAW_ROUND_ROBIN]
     unsafe fn next_task(&self) -> Option<usize> {
         let tasks = &*self.tasks.get();
         (1..=tasks.len())
@@ -153,6 +162,7 @@ impl Worker {
             .find(|&i| !tasks[i].finished)
     }
 
+    // [TAG: RAW_SCHEDULER_LOOP]
     unsafe fn run(&self) -> u64 {
         let mut status = 0;
         while let Some(i) = self.next_task() {
@@ -170,6 +180,7 @@ impl Worker {
         status
     }
 
+    // [TAG: RAW_SIGNAL_HANDLER]
     unsafe extern "C" fn interrupt(_: i32, info: *mut libc::siginfo_t, state: *mut libc::c_void) {
         // Get the CPU state Linux saved when the timer interrupted us.
         let context = &mut (*(state as *mut libc::ucontext_t)).uc_mcontext;
@@ -194,6 +205,7 @@ impl Worker {
     }
 }
 
+// [TAG: RAW_SCHEDULER_MAIN]
 fn main() {
     unsafe {
         let worker = Worker::new(vec![

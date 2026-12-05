@@ -1,3 +1,4 @@
+// [TAG: DPDK_NET_ALTERNATE]
 use super::network::NetworkResult;
 use dpdk_net::api::rte::{
     eal::Eal,
@@ -10,6 +11,7 @@ use smoltcp::wire::{EthernetAddress, HardwareAddress};
 use std::sync::Arc;
 
 #[expect(dead_code, reason = "Alternative DPDK adapter retained for comparison")]
+// [TAG: DPDK_NET_EAL]
 pub(super) fn with_device<T>(
     use_device: impl FnOnce(DpdkDevice, HardwareAddress) -> T,
 ) -> NetworkResult<T> {

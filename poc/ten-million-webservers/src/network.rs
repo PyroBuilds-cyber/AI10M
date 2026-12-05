@@ -1,3 +1,4 @@
+// [TAG: NETWORK_TOPOLOGY]
 use super::{network_af_xdp, network_dpdk_custom, network_tap, network_tun};
 use smoltcp::iface::{Config, Interface};
 use smoltcp::phy::Device;
@@ -7,6 +8,7 @@ use std::net::Ipv4Addr;
 
 pub(super) type NetworkResult<T> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
+// [TAG: NETWORK_RUN]
 pub(super) fn run<D: Device>(
     mut device: D,
     hardware: HardwareAddress,
@@ -36,10 +38,12 @@ pub(super) fn run<D: Device>(
         .routes_mut()
         .add_default_ipv4_route(gateway)
         .unwrap();
+    // [TAG: ANY_IP]
     interface.set_any_ip(true);
     super::scheduler::run_guests(ip, listeners, interface, device)
 }
 
+// [TAG: NETWORK_START]
 pub(super) fn start(ip: &str, backend: &str) -> NetworkResult<()> {
     let ip = ip.parse()?;
     let listeners = match std::env::var("LISTENERS") {

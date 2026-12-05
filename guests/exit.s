@@ -1,3 +1,4 @@
+// [TAG: GUEST_EXIT]
 // Exit with status 0.
 .global _start
 _start:
