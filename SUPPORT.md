@@ -177,10 +177,11 @@ A useful report includes:
 ### Bug reports and compatibility problems
 
 Report Windows-specific problems on this fork, since upstream does not carry the
-Windows crate. The fork's GitHub issue tracker is the intended channel; if the
-Issues tab is not available, record the same details in a pull request
-description rather than dropping them. Upstream-only problems (the Linux PoCs,
-the ARM64 guests, the published articles) belong on
+Windows crate. The fork's GitHub issue tracker is the intended channel, but the
+Issues tab is currently disabled; if it remains unavailable, record the same
+details in a pull request description rather than dropping them.
+Upstream-only problems (the Linux PoCs, the ARM64 guests, the published
+articles) belong on
 [`artemyarulin/AI10M`](https://github.com/artemyarulin/AI10M).
 
 Please do not report a difference as a bug before checking the
@@ -276,9 +277,9 @@ What supporters get from Freebuff:
 - AI-assisted software development in a real project workspace;
 - desktop-based project workflows on Windows, macOS or Linux;
 - AI agents for coding, testing and debugging, including parallel agents;
-- the wider Freebuff ecosystem — browser workspace, Cloud, CLI, chat and mobile;
 - the ability to explore Freebuff's own referral programme from inside the
-  product once you have an account.
+  product once you have an account;
+- Freebuff Cloud (browser workspace), the CLI and the mobile apps.
 
 This page does not promise extra credits, free sessions, Freebucks, a signup
 bonus or any other special reward. Any benefit you receive from Freebuff is the
@@ -294,11 +295,11 @@ and the programme's current rules, those rewards can take the form of additional
 sessions or usage allowances.
 
 Eligibility is decided by Freebuff, not by this project. At the time of writing
-the rules require the new account to sign up with a GitHub account of a minimum
-age and to actually use the service — creating an account alone is not enough —
-and reward amounts, eligibility and limits can change. No fixed reward, amount or
-approval is promised here. Check Freebuff's current terms and the referral
-details shown in the product before relying on any reward.
+the rules require the new account to sign up with a GitHub account at least four
+months old and to actually use the service — creating an account alone is not
+enough — and reward amounts, eligibility and limits can change. No fixed reward,
+amount or approval is promised here. Check Freebuff's current terms and the
+referral details shown in the product before relying on any reward.
 
 This is **indirect support**: it is capacity to do development work, not money
 paid to this project. It is not a donation, and nothing is transferred to the
@@ -354,7 +355,7 @@ are:
 ### Plans
 
 At the time of writing, Qoder lists a Free plan with limited completions and
-next edits and bring-your-own-key support; eligible new accounts can claim a
+next edits and bring-your-own-key support; eligible new users can receive a
 one-time 2-week Pro trial that includes 300 Credits. Paid individual plans are
 Lite at $10/month, Pro at $20/month, Pro+ at $60/month and Ultra at $200/month,
 with monthly Credit allowances. Repo Wiki and Experts Mode are listed as
@@ -386,8 +387,9 @@ read the current official terms before participating:
 
 ### What the invited user receives
 
-Qoder advertises an ordinary new-user offer for eligible accounts: a 2-week Pro
-trial with 300 Credits, once per account, with eligibility verified by Qoder.
+Qoder advertises an ordinary new-user offer for eligible users: a 2-week Pro
+trial with 300 Credits, once per user through one account, with eligibility
+verified by Qoder.
 That welcome offer is general, not a referral-specific bonus. In addition, the
 campaign gives the invited user **500 Credits** if they make their **first paid
 subscription** (individual Lite, Pro, Pro+ or Ultra) within 30 days of
