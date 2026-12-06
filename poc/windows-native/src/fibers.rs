@@ -13,6 +13,9 @@ use std::time::Instant;
 
 type FiberHandle = *mut c_void;
 
+#[cfg(test)]
+static TEST_PANIC_AFTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(u64::MAX);
+
 #[link(name = "kernel32")]
 unsafe extern "system" {
     fn ConvertThreadToFiber(parameter: *mut c_void) -> FiberHandle;
@@ -34,7 +37,6 @@ unsafe extern "system" {
 // access: only one fiber or the scheduler runs at a time.
 struct FiberState {
     rounds: u64,
-    panic_after: Option<u64>,
     work: Cell<u64>,
     done: Cell<bool>,
     failed: Cell<bool>,
@@ -63,7 +65,8 @@ unsafe extern "system" fn fiber_entry(parameter: *mut c_void) {
     let state = unsafe { &*(parameter as *const FiberState) };
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         for _ in 0..state.rounds {
-            if state.panic_after == Some(state.work.get()) {
+            #[cfg(test)]
+            if TEST_PANIC_AFTER.load(std::sync::atomic::Ordering::Relaxed) == state.work.get() {
                 panic!("simulated fiber panic");
             }
             state.work.set(state.work.get().wrapping_add(1));
@@ -90,15 +93,6 @@ unsafe extern "system" fn fiber_entry(parameter: *mut c_void) {
 /// Windows for its default stack, whose sizes are not measured here
 /// (`default_stack` is then true and the byte counters are zero).
 pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport, String> {
-    run_impl(fibers, rounds, stack_bytes, None)
-}
-
-fn run_impl(
-    fibers: usize,
-    rounds: u64,
-    stack_bytes: usize,
-    panic_after: Option<u64>,
-) -> Result<FiberReport, String> {
     if fibers == 0 {
         return Err("fibers must be greater than zero".into());
     }
@@ -128,7 +122,6 @@ fn run_impl(
     for id in 0..fibers {
         let mut state = Box::new(FiberState {
             rounds,
-            panic_after,
             work: Cell::new(0),
             done: Cell::new(false),
             failed: Cell::new(false),
@@ -210,7 +203,9 @@ mod tests {
 
     #[test]
     fn fiber_panic_is_reported_after_cleanup() {
-        let error = run_impl(2, 2, 64 * 1024, Some(1)).expect_err("fiber panic");
+        TEST_PANIC_AFTER.store(1, std::sync::atomic::Ordering::Relaxed);
+        let error = run(2, 2, 64 * 1024).expect_err("fiber panic");
+        TEST_PANIC_AFTER.store(u64::MAX, std::sync::atomic::Ordering::Relaxed);
         assert!(error.contains("a fiber panicked"), "error: {error}");
     }
 }
