@@ -46,6 +46,13 @@ Developer PowerShell and install the MSVC Rust target first, or add
 `-MsvcSysroot C:\path\to\rust-std-sysroot`. The MSVC target was tested here with the same
 non-ignored tests.
 
+The crate includes `rust-toolchain.toml`, which selects
+`stable-x86_64-pc-windows-gnullvm` with `clippy` and `rustfmt`. This is
+required so `cargo clippy --all-targets --target x86_64-pc-windows-gnullvm -- -D warnings`
+uses the GNU/LLVM Clippy driver and target standard library instead of the
+MSVC default. Install the toolchain and components with `rustup` if they are
+not present.
+
 ## Run
 
 ```powershell
