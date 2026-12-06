@@ -6,8 +6,8 @@ does not compile or execute the upstream AArch64/Linux guest binaries. The
 original Linux PoCs are unchanged and remain the reference implementation.
 
 The port targets Windows 10 and Windows 11 on x86_64. It was built and tested
-on Windows 11; Windows 10 compatibility is by API level, not by a separate
-Windows 10 machine.
+on Windows 11 build `10.0.26300`; Windows 10 compatibility is by API level, not
+by a separate Windows 10 machine (Windows 10 was not executed).
 
 ## What is ported, and how
 
@@ -45,7 +45,7 @@ the sysroot with `rustc --print sysroot`, so it does not hard-code a machine
 path. `-Msvc` selects `x86_64-pc-windows-msvc`; run it from a Visual Studio
 Developer PowerShell and install the MSVC Rust target first, or add
 `-MsvcSysroot C:\path\to\rust-std-sysroot`. The MSVC target was tested here with the same
-four integration tests.
+eight integration tests.
 
 ## Run
 
@@ -55,8 +55,9 @@ four integration tests.
 .\target\x86_64-pc-windows-gnullvm\release\webserver-winsock.exe --bind 127.0.0.1:8080 --workers 4
 ```
 
-`webserver-winsock` runs until Ctrl-C unless `--requests N` is supplied. For a
-bounded verification run:
+`webserver-winsock` runs until Ctrl-C unless `--requests N` is supplied. `N` is a hard
+admission cap: once N request slots have been reserved, later connections are closed
+without a response. For a bounded verification run:
 
 ```powershell
 Start-Process .\target\x86_64-pc-windows-gnullvm\release\webserver-winsock.exe `
@@ -64,7 +65,10 @@ Start-Process .\target\x86_64-pc-windows-gnullvm\release\webserver-winsock.exe `
 curl.exe -sS http://127.0.0.1:18080/
 ```
 
-The expected body is `ok`.
+The expected body is `ok` for a GET. HEAD returns the same headers with no body. Fiber
+output reports committed and reserved stack values separately, plus process working set
+and peak working set; `--stack-bytes 0` reports `default_stack=true` instead of pretending
+the default stack is zero bytes.
 
 ## Honest limits
 

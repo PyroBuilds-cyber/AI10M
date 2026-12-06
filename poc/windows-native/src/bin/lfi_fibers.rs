@@ -43,13 +43,22 @@ fn main() {
         eprintln!("fiber runtime failed: {error}");
         std::process::exit(1);
     });
+    let mib = |value: Option<usize>| {
+        value
+            .map(|bytes| format!("{:.1}", bytes as f64 / (1024.0 * 1024.0)))
+            .unwrap_or_else(|| "n/a".to_string())
+    };
     println!(
-        "backend=windows-fibers os=\"{version}\" fibers={} rounds={} switches={} work={} reserved_stack_mib={:.1} elapsed_ms={}",
+        "backend=windows-fibers os=\"{version}\" fibers={} rounds={} switches={} work={} committed_stack_mib={:.1} reserved_stack_mib={:.1} default_stack={} working_set_mib={} peak_working_set_mib={} elapsed_ms={}",
         report.fibers,
         report.rounds,
         report.switches,
         report.total_work,
+        report.committed_stack_bytes as f64 / (1024.0 * 1024.0),
         report.reserved_stack_bytes as f64 / (1024.0 * 1024.0),
+        report.default_stack,
+        mib(report.working_set_bytes),
+        mib(report.peak_working_set_bytes),
         report.elapsed_ms
     );
 }

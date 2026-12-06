@@ -13,7 +13,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const OK: &[u8] = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nContent-Type: text/plain\r\nConnection: close\r\n\r\nok";
-const BAD_REQUEST: &[u8] = b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+const HEAD_OK: &[u8] = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nContent-Type: text/plain\r\nConnection: close\r\n\r\n";
+const BAD_REQUEST: &[u8] =
+    b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
 const MAX_REQUEST_BYTES: usize = 64 * 1024;
 
 #[derive(Clone, Debug)]
@@ -47,11 +49,7 @@ pub struct ServerReport {
 
 pub trait HttpServer {
     fn name(&self) -> &'static str;
-    fn serve(
-        &self,
-        config: ServerConfig,
-        stop: Arc<AtomicBool>,
-    ) -> Result<ServerReport, String>;
+    fn serve(&self, config: ServerConfig, stop: Arc<AtomicBool>) -> Result<ServerReport, String>;
 }
 
 pub struct WinsockThreadPool;
@@ -61,11 +59,7 @@ impl HttpServer for WinsockThreadPool {
         "winsock-threadpool"
     }
 
-    fn serve(
-        &self,
-        config: ServerConfig,
-        stop: Arc<AtomicBool>,
-    ) -> Result<ServerReport, String> {
+    fn serve(&self, config: ServerConfig, stop: Arc<AtomicBool>) -> Result<ServerReport, String> {
         let listener = TcpListener::bind(config.bind)
             .map_err(|error| format!("bind {} failed: {error}", config.bind))?;
         serve_listener(listener, config, stop)
@@ -75,9 +69,36 @@ impl HttpServer for WinsockThreadPool {
 #[derive(Default)]
 struct Counters {
     connections: AtomicU64,
+    admitted: AtomicU64,
     requests: AtomicU64,
     bytes_in: AtomicU64,
     bytes_out: AtomicU64,
+}
+
+impl Counters {
+    /// Reserve a request slot before reading a socket. This is the admission
+    /// point that makes `max_requests` a hard cap even with several workers.
+    fn admit(&self, max_requests: Option<u64>) -> bool {
+        let Some(limit) = max_requests else {
+            self.admitted.fetch_add(1, Ordering::Relaxed);
+            return true;
+        };
+        let mut current = self.admitted.load(Ordering::Acquire);
+        loop {
+            if current >= limit {
+                return false;
+            }
+            match self.admitted.compare_exchange_weak(
+                current,
+                current + 1,
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            ) {
+                Ok(_) => return true,
+                Err(observed) => current = observed,
+            }
+        }
+    }
 }
 
 /// Bind and serve until `stop` is set or `max_requests` is reached.
@@ -107,16 +128,25 @@ pub fn serve_listener(
         .map_err(|error| format!("set_nonblocking failed: {error}"))?;
     let listener = Arc::new(listener);
     let counters = Arc::new(Counters::default());
-    let mut handles = Vec::with_capacity(config.workers);
+    let mut handles: Vec<std::thread::JoinHandle<()>> = Vec::with_capacity(config.workers);
 
     for index in 0..config.workers {
         let listener = Arc::clone(&listener);
         let counters = Arc::clone(&counters);
-        let stop = Arc::clone(&stop);
-        let handle = std::thread::Builder::new()
+        let worker_stop = Arc::clone(&stop);
+        let handle = match std::thread::Builder::new()
             .name(format!("ai10m-http-{index}"))
-            .spawn(move || worker(listener, counters, stop))
-            .map_err(|error| format!("spawn HTTP worker failed: {error}"))?;
+            .spawn(move || worker(listener, counters, worker_stop, config.max_requests))
+        {
+            Ok(handle) => handle,
+            Err(error) => {
+                stop.store(true, Ordering::Release);
+                for handle in handles {
+                    let _ = handle.join();
+                }
+                return Err(format!("spawn HTTP worker failed: {error}"));
+            }
+        };
         handles.push(handle);
     }
 
@@ -151,11 +181,20 @@ pub fn serve_listener(
     })
 }
 
-fn worker(listener: Arc<TcpListener>, counters: Arc<Counters>, stop: Arc<AtomicBool>) {
+fn worker(
+    listener: Arc<TcpListener>,
+    counters: Arc<Counters>,
+    stop: Arc<AtomicBool>,
+    max_requests: Option<u64>,
+) {
     while !stop.load(Ordering::Acquire) {
         match listener.accept() {
             Ok((stream, _peer)) => {
                 counters.connections.fetch_add(1, Ordering::Relaxed);
+                if !counters.admit(max_requests) {
+                    // The finite budget is exhausted; close without serving.
+                    continue;
+                }
                 match handle_connection(stream) {
                     Ok((bytes_in, bytes_out)) => {
                         counters.bytes_in.fetch_add(bytes_in, Ordering::Relaxed);
@@ -177,6 +216,10 @@ fn worker(listener: Arc<TcpListener>, counters: Arc<Counters>, stop: Arc<AtomicB
 }
 
 fn handle_connection(mut stream: TcpStream) -> io::Result<(u64, u64)> {
+    // On Windows an accepted socket can inherit the listener's nonblocking
+    // mode. Clear it before setting timeouts so a partial request is read
+    // instead of being mistaken for an empty one.
+    stream.set_nonblocking(false)?;
     stream.set_read_timeout(Some(Duration::from_secs(5)))?;
     stream.set_write_timeout(Some(Duration::from_secs(5)))?;
     let mut request = Vec::with_capacity(1024);
@@ -212,7 +255,9 @@ fn handle_connection(mut stream: TcpStream) -> io::Result<(u64, u64)> {
 }
 
 fn response_for(request: &[u8]) -> &'static [u8] {
-    if request.starts_with(b"GET ") || request.starts_with(b"HEAD ") {
+    if request.starts_with(b"HEAD ") {
+        HEAD_OK
+    } else if request.starts_with(b"GET ") {
         OK
     } else {
         BAD_REQUEST

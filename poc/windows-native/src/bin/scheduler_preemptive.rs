@@ -44,10 +44,10 @@ fn main() {
         std::process::exit(1);
     });
     println!(
-        "backend=windows-preemptive os=\"{version}\" threads={} quantum_ms={} switches={} total_work={} min_work={} elapsed_ms={}",
+        "backend=windows-preemptive os=\"{version}\" threads={} quantum_ms={} quanta={} total_work={} min_work={} elapsed_ms={}",
         report.threads,
         report.quantum_ms,
-        report.context_switches,
+        report.quanta,
         report.total_work,
         report.min_work,
         report.elapsed_ms

@@ -23,9 +23,7 @@ fn number<T: std::str::FromStr>(args: &[String], flag: &str, default: T) -> Resu
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|arg| arg == "--help" || arg == "-h") {
-        println!(
-            "usage: webserver-winsock [--bind ADDR] [--workers N] [--requests N]"
-        );
+        println!("usage: webserver-winsock [--bind ADDR] [--workers N] [--requests N]");
         return;
     }
     let version = platform::version().unwrap_or_else(|error| {
@@ -59,17 +57,14 @@ fn main() {
         workers,
         max_requests,
     };
-    let report = serve_listener(listener, config, Arc::new(AtomicBool::new(false)))
-        .unwrap_or_else(|error| {
+    let report = serve_listener(listener, config, Arc::new(AtomicBool::new(false))).unwrap_or_else(
+        |error| {
             eprintln!("webserver failed: {error}");
             std::process::exit(1);
-        });
+        },
+    );
     println!(
         "requests={} connections={} bytes_in={} bytes_out={} elapsed_ms={}",
-        report.requests,
-        report.connections,
-        report.bytes_in,
-        report.bytes_out,
-        report.elapsed_ms
+        report.requests, report.connections, report.bytes_in, report.bytes_out, report.elapsed_ms
     );
 }

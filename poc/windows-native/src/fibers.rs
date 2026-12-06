@@ -6,6 +6,7 @@
 //! fiber shares the process address space. Unlike the ARM64 LFI slot array,
 //! each fiber owns a stack.
 
+use crate::platform::memory_snapshot;
 use std::ffi::c_void;
 use std::time::Instant;
 
@@ -40,7 +41,11 @@ pub struct FiberReport {
     pub rounds: u64,
     pub switches: u64,
     pub total_work: u64,
+    pub committed_stack_bytes: usize,
     pub reserved_stack_bytes: usize,
+    pub default_stack: bool,
+    pub working_set_bytes: Option<usize>,
+    pub peak_working_set_bytes: Option<usize>,
     pub elapsed_ms: u128,
 }
 
@@ -59,8 +64,10 @@ unsafe extern "system" fn fiber_entry(parameter: *mut c_void) {
 /// Create `fibers` independent contexts, round-robin them for `rounds` each,
 /// and return the observed work counts.
 ///
-/// `stack_bytes` is both the commit and reserve size passed to
-/// `CreateFiberEx`. A value of 0 asks Windows for its default stack.
+/// `stack_bytes` is passed as both the initial commit and the reserve size to
+/// `CreateFiberEx`; the report keeps those values separate. A value of 0 asks
+/// Windows for its default stack, whose sizes are not measured here
+/// (`default_stack` is then true and the byte counters are zero).
 pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport, String> {
     if fibers == 0 {
         return Err("fibers must be greater than zero".into());
@@ -90,9 +97,7 @@ pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport
             handle: std::ptr::null_mut(),
         });
         let parameter = state.as_mut() as *mut FiberState as *mut c_void;
-        let handle = unsafe {
-            CreateFiberEx(stack_bytes, stack_bytes, 0, fiber_entry, parameter)
-        };
+        let handle = unsafe { CreateFiberEx(stack_bytes, stack_bytes, 0, fiber_entry, parameter) };
         if handle.is_null() {
             let error = std::io::Error::last_os_error();
             for handle in &handles {
@@ -110,6 +115,7 @@ pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport
         handles.push(handle);
     }
 
+    let committed_per_fiber = if stack_bytes == 0 { 0 } else { stack_bytes };
     let mut switches = 0u64;
     let mut remaining = fibers;
     while remaining > 0 {
@@ -137,12 +143,17 @@ pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport
         ConvertFiberToThread();
     }
 
+    let memory = memory_snapshot();
     Ok(FiberReport {
         fibers,
         rounds,
         switches,
         total_work,
+        committed_stack_bytes: fibers * committed_per_fiber,
         reserved_stack_bytes: fibers * stack_bytes,
+        default_stack: stack_bytes == 0,
+        working_set_bytes: memory.map(|snapshot| snapshot.working_set_bytes),
+        peak_working_set_bytes: memory.map(|snapshot| snapshot.peak_working_set_bytes),
         elapsed_ms: started.elapsed().as_millis(),
     })
 }

@@ -53,28 +53,54 @@ unsafe extern "system" fn worker_entry(parameter: *mut c_void) -> u32 {
 pub struct SchedulerReport {
     pub threads: usize,
     pub quantum_ms: u64,
-    pub context_switches: u64,
+    pub quanta: u64,
     pub total_work: u64,
     pub min_work: u64,
     pub elapsed_ms: u128,
 }
 
-unsafe fn stop_and_close(states: &[Box<WorkerState>], handles: &[Handle]) {
+/// Stop, resume, wait for and close every created worker. It always attempts
+/// to close every handle, and returns the first failure after doing so.
+unsafe fn shutdown(states: &[Box<WorkerState>], handles: &[Handle]) -> Result<(), String> {
     for state in states {
         state.stop.store(true, Ordering::Release);
     }
+
+    let mut first_error: Option<String> = None;
     for handle in handles {
-        ResumeThread(*handle);
+        if ResumeThread(*handle) == u32::MAX && first_error.is_none() {
+            first_error = Some(format!(
+                "ResumeThread failed during shutdown: {}",
+                std::io::Error::last_os_error()
+            ));
+        }
     }
+
     for handle in handles {
-        WaitForSingleObject(*handle, 5_000);
-        CloseHandle(*handle);
+        let wait = WaitForSingleObject(*handle, 5_000);
+        let closed = CloseHandle(*handle);
+        if wait == WAIT_TIMEOUT && first_error.is_none() {
+            first_error = Some("a worker did not stop within five seconds".into());
+        } else if wait != WAIT_OBJECT_0 && wait != WAIT_TIMEOUT && first_error.is_none() {
+            first_error = Some(format!("WaitForSingleObject returned {wait}"));
+        }
+        if closed == 0 && first_error.is_none() {
+            first_error = Some(format!(
+                "CloseHandle failed during shutdown: {}",
+                std::io::Error::last_os_error()
+            ));
+        }
+    }
+
+    match first_error {
+        Some(error) => Err(error),
+        None => Ok(()),
     }
 }
 
 fn cleanup(states: &[Box<WorkerState>], handles: &[Handle]) {
     unsafe {
-        stop_and_close(states, handles);
+        let _ = shutdown(states, handles);
     }
 }
 
@@ -131,7 +157,10 @@ pub fn run(threads: usize, duration_ms: u64, quantum_ms: u64) -> Result<Schedule
     }
 
     let startup_deadline = Instant::now() + Duration::from_secs(2);
-    while !states.iter().all(|state| state.started.load(Ordering::Acquire)) {
+    while !states
+        .iter()
+        .all(|state| state.started.load(Ordering::Acquire))
+    {
         if Instant::now() >= startup_deadline {
             cleanup(&states, &handles);
             return Err("workers did not start within two seconds".into());
@@ -150,38 +179,29 @@ pub fn run(threads: usize, duration_ms: u64, quantum_ms: u64) -> Result<Schedule
 
     let schedule_started = Instant::now();
     let mut current = 0usize;
-    let mut context_switches = 0u64;
+    let mut quanta = 0u64;
     while schedule_started.elapsed() < Duration::from_millis(duration_ms) {
-        unsafe {
-            ResumeThread(handles[current]);
+        if unsafe { ResumeThread(handles[current]) } == u32::MAX {
+            cleanup(&states, &handles);
+            return Err(format!(
+                "ResumeThread failed for worker {current}: {}",
+                std::io::Error::last_os_error()
+            ));
         }
         std::thread::sleep(Duration::from_millis(quantum_ms));
-        unsafe {
-            SuspendThread(handles[current]);
+        if unsafe { SuspendThread(handles[current]) } == u32::MAX {
+            cleanup(&states, &handles);
+            return Err(format!(
+                "SuspendThread failed for worker {current}: {}",
+                std::io::Error::last_os_error()
+            ));
         }
         current = (current + 1) % threads;
-        context_switches += 1;
+        quanta += 1;
     }
 
-    for state in &states {
-        state.stop.store(true, Ordering::Release);
-    }
-    for handle in &handles {
-        unsafe {
-            ResumeThread(*handle);
-        }
-    }
-    for handle in &handles {
-        let wait = unsafe { WaitForSingleObject(*handle, 5_000) };
-        unsafe {
-            CloseHandle(*handle);
-        }
-        if wait == WAIT_TIMEOUT {
-            return Err("a worker did not stop within five seconds".into());
-        }
-        if wait != WAIT_OBJECT_0 {
-            return Err(format!("WaitForSingleObject returned {wait}"));
-        }
+    unsafe {
+        shutdown(&states, &handles)?;
     }
 
     let mut total_work = 0u64;
@@ -195,7 +215,7 @@ pub fn run(threads: usize, duration_ms: u64, quantum_ms: u64) -> Result<Schedule
     Ok(SchedulerReport {
         threads,
         quantum_ms,
-        context_switches,
+        quanta,
         total_work,
         min_work,
         elapsed_ms: started.elapsed().as_millis(),

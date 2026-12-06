@@ -21,6 +21,3 @@ pub mod fibers;
 pub mod platform;
 pub mod scheduler;
 pub mod webserver;
-
-pub const PORT_NAME: &str = "AI10M Windows native port";
-pub const MIN_WINDOWS_BUILD: u32 = 10_240; // Windows 10 1507
