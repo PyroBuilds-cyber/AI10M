@@ -1,0 +1,79 @@
+<!-- [TAG: DOC_WINDOWS_NATIVE] -->
+# AI10M Windows native port
+
+This directory adds **native Windows x86_64** backends for the AI10M ideas. It
+does not compile or execute the upstream AArch64/Linux guest binaries. The
+original Linux PoCs are unchanged and remain the reference implementation.
+
+The port targets Windows 10 and Windows 11 on x86_64. It was built and tested
+on Windows 11; Windows 10 compatibility is by API level, not by a separate
+Windows 10 machine.
+
+## What is ported, and how
+
+| Upstream component | Windows implementation | Difference |
+| --- | --- | --- |
+| `lfi-runtime-minimal` (ARM64 Linux, 8-byte gate slots) | `lfi-fibers` | Each context is a Windows fiber with its own stack. It is a dense-context experiment, **not** an LFI sandbox and not binary-compatible with the ARM64 guest. |
+| `scheduler-raw-threads` (ARM64 signal frame switch) | `scheduler-preemptive` | Uses `CreateThread` plus `SuspendThread`/`ResumeThread` for pre-emptive round-robin. No ARM64 register frame is preserved. |
+| `ten-million-webservers` (smoltcp + TAP/TUN/AF_XDP/DPDK) | `webserver-winsock` | Kernel TCP through Winsock, with a worker pool. It preserves the HTTP response, not the user-space stack or kernel-bypass performance. |
+| QEMU/HVF harness and ARM64 guests | not ported | Windows x64 cannot execute the ARM64 guest assembly natively; a Windows ARM64 host and a separate ARM64 build would be required. |
+
+The Windows backends are deliberately separate from the Linux crates so the
+upstream code, its tags and its build contract remain intact.
+
+## Requirements
+
+- Windows 10 or Windows 11, x86_64.
+- Rust with the `x86_64-pc-windows-gnullvm` target. The installed Rust 1.99.1
+  provides it, plus the bundled `rust-lld`.
+- No Visual Studio requirement for the default build. The optional MSVC target
+  needs the MSVC build tools and the `x86_64-pc-windows-msvc` Rust std. If that target is
+  not installed globally, pass an extracted sysroot with `-MsvcSysroot`.
+- No DPDK, AF_XDP, TAP driver or administrator privileges.
+
+## Build and test
+
+From this directory:
+
+```powershell
+.\build.ps1 -Test
+.\build.ps1 -Release
+```
+
+The script uses `rust-lld.exe` from the Rust sysroot as the linker. It finds
+the sysroot with `rustc --print sysroot`, so it does not hard-code a machine
+path. `-Msvc` selects `x86_64-pc-windows-msvc`; run it from a Visual Studio
+Developer PowerShell and install the MSVC Rust target first, or add
+`-MsvcSysroot C:\path\to\rust-std-sysroot`. The MSVC target was tested here with the same
+four integration tests.
+
+## Run
+
+```powershell
+.\target\x86_64-pc-windows-gnullvm\release\lfi-fibers.exe --fibers 10000 --rounds 4
+.\target\x86_64-pc-windows-gnullvm\release\scheduler-preemptive.exe --threads 5 --duration-ms 250 --quantum-ms 2
+.\target\x86_64-pc-windows-gnullvm\release\webserver-winsock.exe --bind 127.0.0.1:8080 --workers 4
+```
+
+`webserver-winsock` runs until Ctrl-C unless `--requests N` is supplied. For a
+bounded verification run:
+
+```powershell
+Start-Process .\target\x86_64-pc-windows-gnullvm\release\webserver-winsock.exe `
+  -ArgumentList '--bind','127.0.0.1:18080','--workers','2','--requests','1'
+curl.exe -sS http://127.0.0.1:18080/
+```
+
+The expected body is `ok`.
+
+## Honest limits
+
+- Fibers share one address space. There is no isolation, no syscall gate and no
+  memory protection between contexts.
+- The scheduler suspends and resumes OS threads. It is not the upstream raw
+  ARM64 context switch and its overhead is not comparable.
+- The webserver uses the Windows kernel TCP stack. It is not smoltcp, AF_XDP or
+  DPDK, does not bypass the kernel, and makes no 10-million-connection claim.
+- Windows 10 was not executed separately; the build uses APIs present on
+  Windows 10 1507 and later, and the runtime reports the actual NT build.
+- No benchmark from the upstream project is reproduced by this port.

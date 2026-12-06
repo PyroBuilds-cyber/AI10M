@@ -1,0 +1,32 @@
+# [TAG: WINDOWS_CARGO]
+[package]
+name = "ai10m-windows"
+version = "0.1.0"
+edition = "2021"
+description = "Native Windows 10/11 backends for the AI10M execution and networking experiments"
+license = "NOASSERTION"
+
+[lib]
+name = "ai10m_windows"
+path = "src/lib.rs"
+
+[[bin]]
+name = "lfi-fibers"
+path = "src/bin/lfi_fibers.rs"
+
+[[bin]]
+name = "scheduler-preemptive"
+path = "src/bin/scheduler_preemptive.rs"
+
+[[bin]]
+name = "webserver-winsock"
+path = "src/bin/webserver_winsock.rs"
+
+[profile.release]
+opt-level = 3
+panic = "abort"
+lto = "thin"
+codegen-units = 1
+
+[profile.dev]
+panic = "abort"

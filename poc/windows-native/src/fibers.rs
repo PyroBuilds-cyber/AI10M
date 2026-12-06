@@ -1,0 +1,148 @@
+// [TAG: WINDOWS_FIBER_RUNTIME]
+//! Dense execution contexts using Windows fibers.
+//!
+//! This is the Windows analogue of the LFI PoC's "many guests, one host
+//! thread" shape. It deliberately does **not** claim LFI isolation: every
+//! fiber shares the process address space. Unlike the ARM64 LFI slot array,
+//! each fiber owns a stack.
+
+use std::ffi::c_void;
+use std::time::Instant;
+
+type FiberHandle = *mut c_void;
+
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn ConvertThreadToFiber(parameter: *mut c_void) -> FiberHandle;
+    fn ConvertFiberToThread() -> i32;
+    fn CreateFiberEx(
+        stack_commit: usize,
+        stack_reserve: usize,
+        flags: u32,
+        start: unsafe extern "system" fn(*mut c_void),
+        parameter: *mut c_void,
+    ) -> FiberHandle;
+    fn SwitchToFiber(fiber: FiberHandle);
+    fn DeleteFiber(fiber: FiberHandle);
+}
+
+struct FiberState {
+    rounds: u64,
+    work: u64,
+    done: bool,
+    scheduler: FiberHandle,
+    handle: FiberHandle,
+}
+
+#[derive(Debug, Clone)]
+pub struct FiberReport {
+    pub fibers: usize,
+    pub rounds: u64,
+    pub switches: u64,
+    pub total_work: u64,
+    pub reserved_stack_bytes: usize,
+    pub elapsed_ms: u128,
+}
+
+unsafe extern "system" fn fiber_entry(parameter: *mut c_void) {
+    let state = &mut *(parameter as *mut FiberState);
+    for _ in 0..state.rounds {
+        state.work = state.work.wrapping_add(1);
+        SwitchToFiber(state.scheduler);
+    }
+    state.done = true;
+    // The scheduler observes `done` and never resumes this fiber again.
+    SwitchToFiber(state.scheduler);
+    std::process::abort();
+}
+
+/// Create `fibers` independent contexts, round-robin them for `rounds` each,
+/// and return the observed work counts.
+///
+/// `stack_bytes` is both the commit and reserve size passed to
+/// `CreateFiberEx`. A value of 0 asks Windows for its default stack.
+pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport, String> {
+    if fibers == 0 {
+        return Err("fibers must be greater than zero".into());
+    }
+    if stack_bytes != 0 && stack_bytes < 16 * 1024 {
+        return Err("stack_bytes must be zero or at least 16 KiB".into());
+    }
+
+    let started = Instant::now();
+    let scheduler = unsafe { ConvertThreadToFiber(std::ptr::null_mut()) };
+    if scheduler.is_null() {
+        return Err(format!(
+            "ConvertThreadToFiber failed: {}",
+            std::io::Error::last_os_error()
+        ));
+    }
+
+    let mut states: Vec<Box<FiberState>> = Vec::with_capacity(fibers);
+    let mut handles: Vec<FiberHandle> = Vec::with_capacity(fibers);
+
+    for id in 0..fibers {
+        let mut state = Box::new(FiberState {
+            rounds,
+            work: 0,
+            done: false,
+            scheduler,
+            handle: std::ptr::null_mut(),
+        });
+        let parameter = state.as_mut() as *mut FiberState as *mut c_void;
+        let handle = unsafe {
+            CreateFiberEx(stack_bytes, stack_bytes, 0, fiber_entry, parameter)
+        };
+        if handle.is_null() {
+            let error = std::io::Error::last_os_error();
+            for handle in &handles {
+                unsafe {
+                    DeleteFiber(*handle);
+                }
+            }
+            unsafe {
+                ConvertFiberToThread();
+            }
+            return Err(format!("CreateFiberEx failed for fiber {id}: {error}"));
+        }
+        state.handle = handle;
+        states.push(state);
+        handles.push(handle);
+    }
+
+    let mut switches = 0u64;
+    let mut remaining = fibers;
+    while remaining > 0 {
+        for state in states.iter_mut() {
+            if state.done {
+                continue;
+            }
+            unsafe {
+                SwitchToFiber(state.handle);
+            }
+            switches += 1;
+            if state.done {
+                remaining -= 1;
+            }
+        }
+    }
+
+    let total_work = states.iter().map(|state| state.work).sum();
+    for handle in &handles {
+        unsafe {
+            DeleteFiber(*handle);
+        }
+    }
+    unsafe {
+        ConvertFiberToThread();
+    }
+
+    Ok(FiberReport {
+        fibers,
+        rounds,
+        switches,
+        total_work,
+        reserved_stack_bytes: fibers * stack_bytes,
+        elapsed_ms: started.elapsed().as_millis(),
+    })
+}
