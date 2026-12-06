@@ -9,16 +9,18 @@ persistent, searchable provenance store; this file is the reviewable index for
 the repository. Memory IDs are linked, not invented. Where no appropriate
 record exists, the gap is named below.
 
-This revision is **map version 5**, a documentation consolidation. It changes
-no evidence. The repeated per-record descriptions, contribution mapping and
-review ledger are merged into one canonical record index in §3; tag coverage is
-merged into the §2 contribution table; the historical-changes table is
-consolidated into §2 as a historical change log, with per-commit detail in the
-commit inventory; path privacy is consolidated into §6. Every record, commit,
-blob, tree, tag, attribution boundary and known limitation is retained, and the
+This revision is **map version 6**: the version-5 documentation consolidation
+plus the applied remote-naming correction recorded in §8. It changes no
+evidence. The repeated per-record descriptions, contribution mapping and review
+ledger are merged into one canonical record index in §3; tag coverage is merged
+into the §2 contribution table; the historical-changes table is consolidated
+into §2 as a historical change log, with per-commit detail in the commit
+inventory; path privacy is consolidated into §6. Every record, commit, blob,
+tree, tag, attribution boundary and known limitation is retained, and the
 complete historical tag index remains in Appendix A. The published packaging
-commit remains `7becac463351d3b85269ff86824c5da782a62eee` and is unchanged; this
-consolidation is a new local commit on top of it and has not been pushed.
+commit remains `7becac463351d3b85269ff86824c5da782a62eee` and is unchanged.
+Consolidation `56dba7b` and this remote-naming record are new local commits on
+top of it; neither has been pushed.
 
 | Field | Value |
 |---|---|
@@ -27,17 +29,17 @@ consolidation is a new local commit on top of it and has not been pushed.
 | Upstream | `artemyarulin/AI10M` |
 | Upstream baseline | `ee88d8a2a77b9b43ecd7b16c42a2fdfd3d3ee714` |
 | Published fork HEAD | `7becac463351d3b85269ff86824c5da782a62eee` |
-| Map state | Consolidation commit local-only; published head remains `7becac4` |
-| Map version | 5 |
+| Map state | Consolidation and remote-naming commits local-only; published head remains `7becac4` |
+| Map version | 6 |
 | Last verified | 2026-12-06 |
 | Map scope | Fork contributions relative to upstream; current branch and relevant history |
 | Root README | Byte-for-byte identical to upstream; not modified by this map |
 
 The map was verified from the actual Git object database, the published remote
 branch, GitHub metadata, `CREDITS.md`, and the Agentic Brain records indexed in
-§3. The branch diff before this consolidation is **17 added files and no
-modified upstream files**. This consolidation changes only `PROVENANCE.md`: it
-adds no file, changes no code or tag, and rewrites no history.
+§3. The branch diff is **17 added files and no modified upstream files**. The
+consolidation and this remote-naming record change only `PROVENANCE.md`: they
+add no file, change no code or tag, and rewrite no history.
 
 ### Authority and relationship to CREDITS
 
@@ -120,12 +122,12 @@ implementation and are not ported in place.
 
 ### Preservation evidence
 
-- `README.md` local and `origin/main` blob: `128b212986001f7461d6103df0371a79f9142ebb`
+- `README.md` local and `upstream/main` blob: `128b212986001f7461d6103df0371a79f9142ebb`
 - `README.md` SHA-256: `518b82c734df7d0213ee08fc292155e76efc54e83bf35b2b5080cbc48e9596e3`
 - `guests/README.md`: `6927ff2a37a3e03b06ef35eee54f46a770c542e7`
 - `poc/scheduler-raw-threads/README.md`: `25effca7e29bd6360feed7055df886fd9519babc`
 - `poc/ten-million-webservers/README.md`: `aa57fc053695d9d9edf1d4b82ec54dc543b77bd5`
-- `git diff --name-status origin/main..HEAD` reports only additions, never
+- `git diff --name-status upstream/main..HEAD` reports only additions, never
   modifications or deletions of upstream files.
 - Fork `main` and upstream `main` are the same commit.
 
@@ -167,17 +169,19 @@ roles. The fork does not imply that PyroLif/Pyrolift Studio created AI10M.
 | Files added by the branch | 17 |
 | Upstream files modified by the branch | 0 |
 | Current HEAD tree files | 56 |
-| Branch commits relative to upstream | 16 |
+| Branch commits relative to upstream | 17 |
 
-The 16 branch commits include 15 implementation/documentation commits by
+The 17 branch commits include 16 implementation/documentation commits by
 Buffy/Codebuff and one historical research/tagging commit by WebScale
 Intelligence. The Codebuff commits are the 13 commits through `49cfde1`, the
-packaging commit `7becac4`, and this consolidation. No upstream commit was rewritten. The
-full commit inventory is in [Commit inventory](#commit-inventory).
+packaging commit `7becac4`, consolidation `56dba7b`, and this remote-naming
+record (recoverable with `git log -1 --format=%H -- PROVENANCE.md`). No upstream
+commit was rewritten. The full commit inventory is in
+[Commit inventory](#commit-inventory).
 
 ### Contribution inventory
 
-All paths below are additions relative to `origin/main`. “Added” is the commit
+All paths below are additions relative to `upstream/main`. “Added” is the commit
 that introduced the path; “Later commits” lists material changes, including the
 tag-only commit `3e64fe7` where applicable. Records are IDs in §3; tags are
 current unless marked historical.
@@ -185,7 +189,7 @@ current unless marked historical.
 | Added file | Added | Later commits | Contribution | Tag | Records |
 |---|---|---|---|---|---|
 | `CREDITS.md` | `92d9601` | `7becac4` | Fork-specific attribution and acknowledgement document kept separate from the root README; records MuroAXO as an independent agentic-tooling organisation, names the upstream author, and records the commit execution identities. | none | `mem-b7c20f92dd3f43dc`; `mem-c8316737c88cfb4d`; `mem-d7fe31544dfb854e`; `mem-371642c99d63fd1f` |
-| `PROVENANCE.md` | `7becac4` | this consolidation | Human-readable repository-level provenance map (this document); links commits, tags, roles and records without changing the upstream README. | none | `mem-b7c20f92dd3f43dc`; `mem-5464f2248226bea8` |
+| `PROVENANCE.md` | `7becac4` | `56dba7b`, this remote-naming record | Human-readable repository-level provenance map (this document); links commits, tags, roles and records without changing the upstream README. | none | `mem-b7c20f92dd3f43dc`; `mem-5464f2248226bea8` |
 | `poc/windows-native/.gitignore` | `350e99f` | — | Keeps the Windows build output out of Git (build hygiene). | none | `mem-5464f2248226bea8`; `mem-9ed6a083cedd045f` |
 | `poc/windows-native/Cargo.lock` | `350e99f` | — | Dependency-free lockfile for the new crate (generated lockfile). | none | `mem-9ed6a083cedd045f`; `mem-5464f2248226bea8` |
 | `poc/windows-native/Cargo.toml` | `350e99f` | `4254d42`, `3e64fe7` | Package, library, binaries, release profile, unwind requirement (crate/build metadata). | none | `mem-9ed6a083cedd045f`; `mem-6bd854899703933e`; `mem-c630320262ab0c06` |
@@ -214,13 +218,13 @@ file is tagged, and no new tag is warranted.
 ### Map artifact
 
 `PROVENANCE.md` is the map itself. It was committed on this branch in `7becac4`,
-the same commit as the `CREDITS.md` link and the documentation corrections. This
-consolidation modifies only the map. A file cannot record its own commit hash;
-§8 gives the command that recovers it.
+the same commit as the `CREDITS.md` link and the documentation corrections. The
+consolidation and this remote-naming record modify only the map. A file cannot
+record its own commit hash; §8 gives the command that recovers it.
 
 ### Upstream files modified by the branch
 
-**None.** The branch has no `M` or `D` entries against `origin/main`; all
+**None.** The branch has no `M` or `D` entries against `upstream/main`; all
 upstream paths are byte-identical. The temporary README credit section was
 removed and the root README was restored to upstream before the branch was
 finalised. The Windows port lives in a separate crate and does not replace any
@@ -262,12 +266,13 @@ All hashes are relative to the upstream baseline `ee88d8a`:
 | `3e64fe72d768704f968d8571778e22e67c34b9b9` | Buffy/Codebuff | Replaced broad Windows tags with the seven scoped provenance comments. | `mem-c4d41e1fdd3c7877`; `mem-b7c20f92dd3f43dc`; `mem-5464f2248226bea8` |
 | `49cfde1f57500be1bc68deab3a41d9458fe1efb4` | Buffy/Codebuff | Pinned the gnullvm toolchain and added `rust-toolchain.toml`; no new tag. | `mem-9ed6a083cedd045f` |
 | `7becac463351d3b85269ff86824c5da782a62eee` | Buffy/Codebuff | Added this map, the `CREDITS.md` provenance link and execution history, the upstream-author naming, the Windows README path placeholder and the `build.ps1` MSVC tag reference; no upstream file. No push occurred at packaging; published to the fork afterwards. | `mem-b7c20f92dd3f43dc`; `mem-c8316737c88cfb4d`; `mem-d7fe31544dfb854e`; `mem-371642c99d63fd1f` |
-| this consolidation (`docs: consolidate provenance map`) | Buffy/Codebuff | Merged the record descriptions, mapping and ledger into the canonical §3 index; merged tag coverage into the §2 contribution table; moved path privacy into §6; kept the complete Appendix A. Documentation only; no code, tag, upstream file or evidence change. Local, not pushed. | `mem-b7c20f92dd3f43dc`; `mem-5464f2248226bea8`; `mem-371642c99d63fd1f` |
+| consolidation `56dba7b` (`docs: consolidate provenance map`) | Buffy/Codebuff | Merged the record descriptions, mapping and ledger into the canonical §3 index; merged tag coverage into the §2 contribution table; moved path privacy into §6; kept the complete Appendix A. Documentation only; no code, tag, upstream file or evidence change. Local, not pushed. | `mem-b7c20f92dd3f43dc`; `mem-5464f2248226bea8`; `mem-371642c99d63fd1f` |
+| this remote-naming record (`docs: record corrected remote naming`) | Buffy/Codebuff | Recorded the read-only pre-check, the applied `origin`/`upstream` swap, the push default, the branch tracking and the dry-run verification of both branches' push destinations in §8; updated the map's baseline refs to `upstream/main`. Documentation only; no code, tag, upstream file or evidence change. Local, not pushed. | `mem-b7c20f92dd3f43dc`; `mem-5464f2248226bea8` |
 
 A file cannot contain its own commit hash. The packaging row is the published
-commit `7becac4`; the consolidation row is recoverable with
-`git log -1 --format=%H -- PROVENANCE.md`, which returns the latest commit
-touching this file.
+commit `7becac4`; the consolidation row is `56dba7b`; this remote-naming row is
+recoverable with `git log -1 --format=%H -- PROVENANCE.md`, which returns the
+latest commit touching this file.
 
 ### Historical changes, corrections and reversals
 
@@ -290,9 +295,9 @@ matters, and why. It is not a second commit list.
 
 No pre-existing or published commit was rewritten, amended, or authored
 differently for this map. `7becac4` was finalized before publication; earlier
-drafts exist only as unreferenced local reflog entries. This consolidation is a
-new commit on top of `7becac4`; it does not amend, rebase or rewrite the
-published commit, and it has not been pushed.
+drafts exist only as unreferenced local reflog entries. Consolidation `56dba7b`
+and this remote-naming record are new commits on top of `7becac4`; they do not
+amend, rebase or rewrite the published commit, and they have not been pushed.
 
 ### Record assignment and memory hygiene
 
@@ -422,7 +427,7 @@ or an AI model authored the code.
 | `3e64fe7` | 7 scoped tags in 7 branch-added Windows files; generic tags removed from `Cargo.toml`, `README.md` and three binaries | Current baseline for the tag set |
 | `49cfde1` | 7 tags unchanged; toolchain file added without a tag | Current |
 | `7becac4` | 7 tags unchanged; packaging commit | Current; published |
-| this consolidation | 7 tags unchanged; no new tag | Current; local |
+| `56dba7b` and this remote-naming record | 7 tags unchanged; no new tag | Current; local |
 
 The historical tag pass is recorded in `mem-f6d5a5bd867de16e` (“129 repository
 tags + 24 document tags = 153 total”). The 129 repository tags are corroborated
@@ -459,7 +464,7 @@ substitute for another.
 |---|---|---|
 | Upstream author/maintainer | **Artem Yarulin** (`artemyarulin`) | Six upstream commits and GitHub parent link; original README is unchanged. Not a fork contributor. |
 | Fork ownership, direction, oversight | **PyroBuilds-cyber** | GitHub fork owner. This role is ownership/direction/review, not evidence of direct commit authorship; no branch commit is authored by this account. |
-| Implementation work reflected in Git metadata | **Codebuff team** | 15 branch commits authored by `Buffy <noreply@codebuff.com>` with Codebuff co-author lines: the 13 commits through `49cfde1`, the packaging commit `7becac4`, and this consolidation. This is the actual commit execution identity visible in Git. |
+| Implementation work reflected in Git metadata | **Codebuff team** | 16 branch commits authored by `Buffy <noreply@codebuff.com>` with Codebuff co-author lines: the 13 commits through `49cfde1`, the packaging commit `7becac4`, consolidation `56dba7b`, and this remote-naming record. This is the actual commit execution identity visible in Git. |
 | Model attribution (project-stated) | **DeepSeek V4.1 Flash** | Stated in `CREDITS.md` as the AI-assisted engineering model and in the project attribution. Repository metadata does not independently name the model; this row records the project's stated attribution, not an independently verified fact. See `mem-c8316737c88cfb4d`. |
 | Independent agentic tooling organisation | **MuroAXO** | Stated in `CREDITS.md` as an independent organisation/entity, separate from PyroBuilds-cyber, the Codebuff team, and DeepSeek V4.1 Flash, that developed the in-house agentic tooling used during the workflow. MuroAXO is not credited with the original AI10M project or independent authorship of the Windows implementation. No repository evidence maps MuroAXO's tooling to Agentic Brain, Codebuff or the seven tags; see the gap record. The documentation decision is recorded in `mem-d7fe31544dfb854e`. |
 | Persistent memory and provenance | **Agentic Brain** | The `webscale-intelligence` project holds 42 live records for this work; 23 are attached in §3, and 19 are reviewed research/assignment/environment records not tied to a branch contribution. It supplied the memory references used by the tags and this map. |
@@ -549,7 +554,8 @@ residual evidence limits are stated here.
    warranted for a generated lockfile or ignore rule. New records
    `mem-b7c20f92dd3f43dc`, `mem-5464f2248226bea8`, and
    `mem-c8316737c88cfb4d` cover the map/inventory/gaps; the documentation itself
-   is published in `7becac4`, and this consolidation changes only the map.
+   is published in `7becac4`; the consolidation and this remote-naming record
+   change only the map.
    Future work may split these records if needed.
 10. **Fork main visibility:** The fork's `main` is exactly upstream and has no
     `CREDITS.md` or `PROVENANCE.md`; all fork attribution is on the
@@ -609,7 +615,7 @@ rather than rewritten.
 For every new contribution:
 
 1. **Identify the baseline.** Record the upstream commit (`git merge-base
-   origin/main HEAD` or the documented upstream baseline) and the fork HEAD.
+   upstream/main HEAD` or the documented upstream baseline) and the fork HEAD.
 2. **Determine exact changes.** Run `git diff --name-status <baseline>..HEAD`
    and `git diff --stat`. Do not describe a file as changed unless Git reports
    it.
@@ -630,7 +636,7 @@ For every new contribution:
    otherwise create a record with a verified/non-fabricated ID and state the
    gap. Do not rewrite old atoms to hide history.
 7. **Verify.** Confirm `git grep -n '\[TAG[:]' HEAD` has no tags in upstream
-   paths, confirm the root README hash against `origin/main`, confirm no source
+   paths, confirm the root README hash against `upstream/main`, confirm no source
    changes were attributed to upstream, and run the repository's normal checks.
 8. **Check path privacy.** Search every new tag, comment, document and memory
    record for drive letters, home directories, usernames, machine names,
@@ -639,20 +645,25 @@ For every new contribution:
 
 ### Push target check
 
-Before any future push, check `git remote -v`, `git branch -vv` and
-`git push --dry-run --verbose`, and pass the intended remote explicitly. This
-clone's remote naming is unconventional: upstream is `origin`, the fork is
-`pyro`, and local `main` tracks the upstream. The hazard and the recommended
-correction are analysed in §8.
+Before any future push, check `git remote -v`, `git branch -vv`,
+`git config --local --get remote.pushDefault` and
+`git push --dry-run --verbose`, and pass the intended remote explicitly. Since
+the 2026-12-06 correction, `origin` is the fork and `upstream` is the canonical
+repository; local `main` tracks `upstream/main`, this branch tracks
+`origin/webscale-intelligence/windows-support`, and `remote.pushDefault` is
+`origin`. A bare push therefore targets the fork from both branches; pushing to
+the canonical repository requires naming `upstream` explicitly, and the fork
+account has no write access there. The historical hazard and the applied
+correction are recorded in §8.
 
 ### Maintenance commands
 
 ```sh
 # Baseline and exact diff
-git fetch origin
-git merge-base origin/main HEAD
-git diff --name-status origin/main..HEAD
-git diff --stat origin/main..HEAD
+git fetch upstream
+git merge-base upstream/main HEAD
+git diff --name-status upstream/main..HEAD
+git diff --stat upstream/main..HEAD
 
 # Current tags and upstream-tag guard
 # The `[:]` class in the pattern keeps these examples from matching their own text.
@@ -662,11 +673,12 @@ git grep -n '\[TAG[:]' HEAD -- README.md do.sh guests poc/lfi-runtime-minimal \
 
 # Root README preservation
 sha256sum README.md
-git show origin/main:README.md | sha256sum
+git show upstream/main:README.md | sha256sum
 
 # Push target (read-only dry run)
 git remote -v
 git branch -vv
+git config --local --get remote.pushDefault
 git push --dry-run --verbose
 
 # Brain references (run with the configured Agentic Brain CLI)
@@ -687,15 +699,20 @@ Evidence: <git command/output or API>
 
 ## 8. Verification Record
 
+Commands in this section use the current remote names, applied on 2026-12-06:
+`upstream` is the canonical repository and `origin` is the fork. Earlier
+snapshots verified the same objects when the canonical remote was named
+`origin`.
+
 At packaging:
 
 - Parent HEAD: `49cfde1f57500be1bc68deab3a41d9458fe1efb4`
 - Parent tree: `aa932b8799762cded79887ff43497709ae1b8d6a`
 - Upstream `main`: `ee88d8a2a77b9b43ecd7b16c42a2fdfd3d3ee714`
-- `git diff --name-status origin/main..49cfde1`: 16 additions, 0 modifications,
+- `git diff --name-status upstream/main..49cfde1`: 16 additions, 0 modifications,
   0 deletions
 - Root README: `518b82c734df7d0213ee08fc292155e76efc54e83bf35b2b5080cbc48e9596e3`
-  (identical to `origin/main`)
+  (identical to `upstream/main`)
 - Current tags: 7 tags in 7 branch-added Windows files; no upstream tags
 - Historical `985be9c`: 129 tags in 37 files (commit message says 130)
 - Fork `main`: exactly upstream `ee88d8a`
@@ -709,7 +726,7 @@ The packaging commit contains only `PROVENANCE.md`, `CREDITS.md`,
 `poc/windows-native/README.md` and `poc/windows-native/build.ps1`. After
 packaging and before this consolidation:
 
-- `git diff --name-status origin/main..HEAD`: 17 additions, 0 modifications,
+- `git diff --name-status upstream/main..HEAD`: 17 additions, 0 modifications,
   0 deletions
 - Current HEAD tree files: 56
 - Branch commits relative to upstream: 15
@@ -719,18 +736,18 @@ packaging and before this consolidation:
 - Every commit, blob and tree hash cited in the map resolves in the local
   object database
 - Root README: `518b82c734df7d0213ee08fc292155e76efc54e83bf35b2b5080cbc48e9596e3`
-  (identical to `origin/main`)
+  (identical to `upstream/main`)
 - `git status --porcelain`: clean after packaging
 
 At this consolidation:
 
 - Parent HEAD: `7becac463351d3b85269ff86824c5da782a62eee` (published, unchanged)
 - Parent tree: `326bfd5d51c2c0b4f47ffcbaccb86fe5d0754510`
-- This commit is local-only and was not pushed at consolidation; the published
-  fork head remains `7becac4`
-- This commit changes only `PROVENANCE.md`; no code, tag, upstream file,
-  ignored artifact or remote configuration
-- `git diff --name-status origin/main..HEAD`: 17 additions, 0 modifications,
+- Consolidation `56dba7b` is local-only and was not pushed at consolidation; the
+  published fork head remains `7becac4`
+- Consolidation `56dba7b` changes only `PROVENANCE.md`; no code, tag, upstream
+  file, ignored artifact or remote configuration
+- `git diff --name-status upstream/main..HEAD`: 17 additions, 0 modifications,
   0 deletions
 - Current HEAD tree files: 56
 - Branch commits relative to upstream: 16 (15 Buffy/Codebuff, 1 WebScale
@@ -743,38 +760,86 @@ At this consolidation:
 - All internal section links and anchors were rechecked after restructuring
 - All repository paths referenced by the map exist at the appropriate revision
 - Root README: `518b82c734df7d0213ee08fc292155e76efc54e83bf35b2b5080cbc48e9596e3`
-  (identical to `origin/main`)
+  (identical to `upstream/main`)
+- Worktree clean after commit
+
+At the remote-naming update:
+
+- Parent HEAD: `56dba7b2012b2965a3d7f94255d9e1cc755833a3` (local-only)
+- Parent tree: `22391c91cda91913507e05bc9d5f6343a8387b85`
+- Read-only pre-check: no `upstream` remote, no `remote.upstream.*` config and
+  no `refs/remotes/upstream` ref existed (`git remote`,
+  `git config --local --get-regexp '^remote\.upstream\.'`,
+  `git remote get-url upstream`, `git for-each-ref refs/remotes/upstream`)
+- Remote names, tracking and push default applied as recorded under “Remote
+  naming correction” below
+- Both branches' push destinations dry-run verified: the fork on `main` and on
+  this branch; an explicit `upstream` push is refused HTTP 403
+- No real push was made; the fork branch head remains `7becac4`
+- `git diff --name-status upstream/main..HEAD`: 17 additions, 0 modifications,
+  0 deletions
+- Current HEAD tree files: 56
+- Branch commits relative to upstream: 17 (16 Buffy/Codebuff, 1 WebScale
+  Intelligence)
+- Current tags: 7 tags in 7 files; no upstream tag
 - Worktree clean after commit
 
 A file cannot record the hash of the commit that contains it. The hash of the
-packaging commit is `7becac4`; the hash of this consolidation is recoverable
-with:
+packaging commit is `7becac4`; the hash of the consolidation is `56dba7b`. This
+remote-naming record is recoverable with:
 
 ```sh
 git log -1 --format=%H -- PROVENANCE.md
 ```
 
 The packaging commit was finalized before publication; earlier packaging drafts
-exist only as unreferenced local reflog entries. This consolidation is a new
-commit on top of `7becac4`; it was not amended into the published commit, does
-not rebase or rewrite any published history, and was not force-pushed.
+exist only as unreferenced local reflog entries. Consolidation `56dba7b` is a
+new commit on top of `7becac4`; it was not amended into the published commit,
+does not rebase or rewrite any published history, and was not force-pushed.
 
-Remote naming at consolidation remains unconventional: `origin` is upstream,
-`pyro` is the fork; this branch tracks `pyro`, while local `main` tracks
+### Remote naming correction (applied 2026-12-06)
+
+At consolidation, remote naming was unconventional: `origin` was upstream,
+`pyro` was the fork; this branch tracked `pyro`, while local `main` tracked
 `origin/main`. A bare `git push` on this branch was dry-run verified to target
-the fork; a bare push from `main`, or an explicit `git push origin`, would
-target upstream. The safest correction is a conventional rename (`origin` →
-`upstream`, `pyro` → `origin`) plus a fork push default, but it has not been
-applied. Applying that rename would change this branch's fetch default from
-upstream to the fork, rename the remote-tracking refs, and require this map's
-`origin/main` references and `git fetch origin` command to become `upstream/main`
-and `git fetch upstream`; `main` would still fetch `upstream` through its
-tracking, and scripts naming `pyro` would need updating. Do not
-use `git push --all` or `--mirror` while this naming remains: on `main`,
-`--all` targets upstream and would offer every local branch there. Apply any
-rename as a separate, reviewed configuration change with the map updated in the
-same pass. No remote name, URL, tracking setting or push default was changed by
-this commit.
+the fork; a bare push from `main`, or an explicit `git push origin`, would have
+targeted upstream. Consolidation `56dba7b` changed no remote name, URL, tracking
+setting or push default.
+
+After a read-only pre-check confirmed that no `upstream` remote,
+`remote.upstream.*` config or `refs/remotes/upstream` ref already existed, the
+recommended correction was applied:
+
+- `origin` (upstream) renamed to `upstream`; `pyro` (fork) renamed to `origin`
+- `remote.pushDefault` set to `origin`; `push.default` remains unset
+- `main` tracks `upstream/main`; this branch tracks
+  `origin/webscale-intelligence/windows-support`
+- `git fetch upstream` refreshed the canonical remote; the four pre-existing
+  remote-tracking refs were preserved under the new names (`upstream/HEAD`,
+  `upstream/main`, `origin/main`, and this branch). A subsequent fetch
+  materialised `origin/HEAD` as a symref to `origin/main`.
+
+Verification after the change:
+
+- `git remote -v`: `origin` is `PyroBuilds-cyber/AI10M.git`, `upstream` is
+  `artemyarulin/AI10M.git`
+- Bare `git push --dry-run --verbose` on `main`: targets the fork;
+  `main -> main` is up to date
+- Bare `git push --dry-run --verbose` on this branch, before this record's
+  commit: targets the fork; `7becac4..56dba7b` was offered for
+  `webscale-intelligence/windows-support`
+- `git push --all --dry-run --verbose` on `main`: targets the fork and lists all
+  three local branches, including `webscale-intelligence/research` as a new
+  branch; `--all` remains a broad push and must not be used casually
+- Explicit `git push upstream --dry-run --verbose`: selects the canonical
+  repository but is refused with HTTP 403 for the fork account, which has no
+  write access there
+- No real push was made; the fork still serves `7becac4` on this branch
+
+Consequences recorded for future maintenance: a bare `git fetch` follows each
+branch's tracking (the fork for this branch, `upstream` for `main`), and scripts
+naming `pyro` no longer resolve. `--mirror` remains destructive. The map's
+baseline commands now use `upstream/main` and `git fetch upstream`.
 
 ## Appendix A. Complete historical upstream tag index (`985be9c`)
 
