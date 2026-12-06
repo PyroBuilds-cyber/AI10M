@@ -7,14 +7,19 @@ This document records attribution for the AI10M fork maintained at
 
 ## Project ownership and development
 
-**PyroBuilds-cyber** is the project owner and the human developer responsible for
-this fork and its Windows support work: the native Windows x86_64 backends,
-lifecycle hardening, tests, bounded soak verification, documentation, and the
-`webscale-intelligence/windows-support` branch.
+**PyroBuilds-cyber** is the project owner and holds responsibility for the
+direction, review and release of this fork and its Windows support work: the
+native Windows x86_64 backends, lifecycle hardening, tests, bounded soak
+verification, documentation, and the `webscale-intelligence/windows-support`
+branch. Commit authorship is recorded separately below.
 
-The original AI10M research PoCs, source history, and upstream documentation
-remain the work of their upstream authors. This fork does not claim authorship
-of that upstream work.
+The upstream project is
+[`artemyarulin/AI10M`](https://github.com/artemyarulin/AI10M), created and
+maintained by **Artem Yarulin** (`artemyarulin`). The fork's parent
+relationship, Git author metadata and the unchanged root README preserve that
+upstream authorship. The original AI10M research PoCs, source history, and
+upstream documentation remain the work of their upstream authors; this fork
+does not claim authorship of that upstream work.
 
 ## AI-assisted engineering
 
@@ -27,12 +32,38 @@ not the project owner.
 PyroBuilds-cyber retains responsibility for the project's design decisions,
 review, changes, and released code.
 
-## In-house agentic tooling
+## Repository history and execution
 
-**MuroAXO** develops the in-house AI agentic tools used during the development
-workflow. These tools provided workflow infrastructure for coordinating tasks,
-context, and engineering work. They were developed in-house rather than being
-supplied as an external agentic tooling framework.
+Commit metadata records execution separately from ownership. Every fork commit
+on this branch except the historical tag pass is authored by **Buffy** with a
+Codebuff co-author trailer; the historical research/tag pass `985be9c` is
+authored by **WebScale Intelligence**. This section records who executed those
+commits. It does not transfer project ownership, review responsibility or
+upstream authorship, and it does not attribute the AI model to either identity.
 
-MuroAXO is credited for the agentic tooling, not for the underlying AI model.
-The model role is credited separately to DeepSeek V4.1 Flash above.
+## Independent agentic tooling organisation
+
+**MuroAXO** is an independent organisation/entity, separate from
+PyroBuilds-cyber, the Codebuff team, and DeepSeek V4.1 Flash. It developed the
+in-house agentic tooling used during the development workflow: workflow
+infrastructure for coordinating tasks, context, and engineering work.
+
+“In-house” here records that MuroAXO developed this tooling itself rather than
+supplying a third-party agentic framework. It does not describe MuroAXO as a
+department, subsidiary, internal product, or component of PyroBuilds-cyber or
+the AI10M fork.
+
+MuroAXO is credited for the agentic tooling only. It did not author the original
+AI10M project and did not independently author the Windows implementation. The
+AI model is credited separately to DeepSeek V4.1 Flash, and implementation work
+is attributed separately to the Codebuff team in the repository history.
+
+No claim is made here about MuroAXO's legal incorporation status, ownership, or
+corporate structure.
+
+## Provenance
+
+The repository-level provenance map is [`PROVENANCE.md`](PROVENANCE.md). It
+links this attribution to exact commits, source tags and Agentic Brain records
+without changing the upstream README. The map is committed on this branch in
+the same commit as this link, so the reference resolves in the branch tree.
