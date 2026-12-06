@@ -2,32 +2,47 @@
 
 AI10M is a research project built around one deliberately extreme question: how
 many Codex-CLI-style agent processes can a single machine host? The upstream
-project, [`artemyarulin/AI10M`](https://github.com/artemyarulin/AI10M), explores
-that question on Linux/AArch64 through three proof-of-concept stages — an LFI
-runtime, a userland pre-emptive scheduler and a dense webserver — and documents
-them in a three-part article series linked from its README.
+project, [`artemyarulin/AI10M`](https://github.com/artemyarulin/AI10M), created
+and maintained by Artem Yarulin, explores that question on Linux/AArch64 through
+three proof-of-concept stages — an LFI runtime, a userland pre-emptive scheduler
+and a dense webserver — documented in a three-part article series linked from
+its README.
 
 This repository is the **PyroBuilds-cyber fork**. Its
 [`webscale-intelligence/windows-support`](https://github.com/PyroBuilds-cyber/AI10M/tree/webscale-intelligence/windows-support)
 branch carries a **Windows-native x86_64 implementation** of those ideas as a
-separate Rust crate under
-[`poc/windows-native/`](poc/windows-native/). It is an independent experiment,
-not a port of the complete upstream implementation: the upstream ARM64/Linux
-guests, the QEMU/HVF harness and the kernel-bypass network experiments remain
-Linux-only and are unchanged.
+separate Rust crate under [`poc/windows-native/`](poc/windows-native/). It is an
+independent experiment, not a port of the complete upstream implementation: the
+upstream ARM64/Linux guests, the QEMU/HVF harness and the kernel-bypass network
+experiments remain Linux-only and unchanged.
 
-This document explains what currently works, how to build and test it, how to
-contribute, and the optional ways to support continued development: joining
-Freebuff through the project's referral link, or a PayPal donation.
-Neither is required to use, build or contribute to any of these projects.
+This page explains what currently works, how to build, test and contribute, and
+the optional ways to support continued development: two AI development platforms
+whose referral links may support the work, and a voluntary PayPal donation.
+None of them is required to use, build or contribute to any of these projects.
 
 ## Ways to support this work
 
 | Option | What it is | Cost |
 | --- | --- | --- |
 | **[Join Freebuff through the project link](https://freebuff.com/?ref=ref-ba357e65-d9a0-4255-adbc-3b503cf8cb0f&via=rewards_link)** | Use a free AI development environment; if your signup qualifies under Freebuff's referral rules, the maintainer may receive additional usage rewards | Free to start; paid plans optional |
+| **[Join Qoder through the project link](https://qoder.com/activities?referral_code=EkK0VZZRZz9fGSCzemIV2N20ii0RCeCA)** | Use an agentic coding platform; a qualifying first subscription can produce Credits for both sides under Qoder's campaign terms | Free tier and trial; paid plans optional |
 | **[PayPal donation](#paypal-donations)** | A direct, voluntary contribution toward development, testing, maintenance and infrastructure | Whatever you choose |
 | **Build, test and report** | Run the Windows crate on your hardware and report what breaks | Free, and the most useful thing for this branch |
+
+## Why this work needs support
+
+AI10M is unfunded research code. The Windows branch is maintained in spare time,
+and the costs are ordinary but real: machines and Windows installations to test
+against, build and experiment infrastructure, and the hours spent writing code,
+tests, documentation and reviews. Testing a native port is the expensive part —
+one machine covers one Windows build, one CPU generation and one toolchain
+combination.
+
+Donations help pay for that capacity, and referral rewards can add usage capacity
+for the tools used to build and test. Support is not tied to influence over the
+technical direction, and access is not gated: the code, tests and documentation
+remain public regardless of whether anyone uses a referral link or donates.
 
 ## Current technical status
 
@@ -49,27 +64,35 @@ upstream code, tags and build contract stay intact.
 
 ### What has been built and tested
 
-- Built and tested on **Windows 11 build `10.0.26300`**, x86_64.
+- Native **x86_64** Rust implementation, built and tested on **Windows 11 build
+  `10.0.26300`**.
 - **Windows 10 was not executed separately.** The build uses APIs present on
   Windows 10 1507 and later, and the runtime reports the actual NT build, so
   Windows 10 support is by API level rather than by a test machine.
+- Default build target `x86_64-pc-windows-gnullvm`, with `rust-lld` from the
+  Rust sysroot. **No Visual Studio requirement** for the default build.
+- **No DPDK, AF_XDP or TAP driver requirement**, and **no administrator
+  privileges** for the documented default workflows.
 - The suite contains **13 integration tests and 3 unit tests**, plus one
   extended soak test that is ignored by default.
 - The bounded soak runs 10 scheduler lifecycles, 10 fiber batches, 10 HTTP
   server start/stop cycles and 90 concurrent or failing connections, comparing
   process working set and handle count before and after.
-- No upstream benchmark is reproduced by this port.
+- **No upstream benchmark is reproduced** by this port.
 
 ### Honest limits
 
-- Fibers share one address space: no isolation, no syscall gate, no memory
-  protection between contexts.
-- The scheduler suspends and resumes OS threads; it is not the upstream raw
-  ARM64 context switch and its overhead is not comparable.
-- The webserver uses the Windows kernel TCP stack. It is not smoltcp, AF_XDP or
-  DPDK, does not bypass the kernel, and makes no ten-million-connection claim.
-- No DPDK, AF_XDP, TAP driver or administrator privileges are required — which
-  also means those capabilities are absent.
+- Windows fibers are **not** the upstream Linux LFI runtime, and the fiber
+  experiment is **not** an LFI sandbox.
+- Fibers share one address space: no memory isolation, no syscall gate and no
+  memory protection between contexts.
+- The scheduler suspends and resumes OS threads; it is **not** the upstream
+  ARM64 signal-frame switching implementation and its overhead is not
+  comparable.
+- The webserver uses the Windows kernel TCP stack. It is **not** smoltcp,
+  AF_XDP or DPDK, does not bypass the kernel, and makes **no ten-million
+  connection claim**.
+- QEMU/HVF harnesses and ARM64 guests are not ported.
 
 The authoritative detail lives in
 [`poc/windows-native/README.md`](poc/windows-native/README.md). Read it before
@@ -80,8 +103,7 @@ drawing conclusions from this summary.
 The implementation is a standalone crate at
 [`poc/windows-native/`](poc/windows-native/). It needs Windows 10 or Windows 11
 on x86_64 and Rust with the `x86_64-pc-windows-gnullvm` target (Rust 1.99.1
-provides it, including the bundled `rust-lld`). The default build does not need
-Visual Studio.
+provides it, including the bundled `rust-lld`).
 
 The build entry point is
 [`poc/windows-native/build.ps1`](poc/windows-native/build.ps1). From the
@@ -192,16 +214,18 @@ claims are verifiable from Git.
 ## Freebuff Desktop
 
 [Freebuff](https://freebuff.com/) is an AI-powered development environment for
-working with coding agents on your own projects. Freebuff Desktop is its main
-application: you open a project folder and work with agents that read and change
-files in it, rather than copying code in and out of a chat window.
+working with coding agents on your own projects. Freebuff Desktop is one of the
+ways to use it: a desktop application where you open a project folder and work
+with agents that read and change files in it, rather than copying code in and
+out of a chat window. Freebuff also offers Cloud (a browser workspace), a CLI
+and iOS/Android apps.
 
 What it provides, as documented by Freebuff:
 
 - **Desktop applications for Windows, macOS and Linux**, with separate builds
   for ARM64 and for older x86_64 CPUs without AVX2.
-- **Agents that inspect and modify project files**, with a review step before
-  changes are kept.
+- **Agents that inspect, create and modify project files**, with edits applied
+  directly in the workspace and shown as diffs you can review, accept or revert.
 - **Running commands, building, testing and debugging** through the agent loop —
   the agent reads, edits, runs checks and reports back.
 - **Multiple agents in parallel**, each in its own workspace, so separate tasks
@@ -212,8 +236,8 @@ What it provides, as documented by Freebuff:
   local chat can continue in Freebuff Cloud with its history copied. The agent
   can read project instruction files such as `AGENTS.md`; whether they are
   included is controlled by a setting that differs by client.
-- **A wider ecosystem**: Freebuff Desktop, the browser workspace, Freebuff
-  Cloud, the CLI (`npm install -g freebuff`), chat and mobile apps, all on one
+- **A wider ecosystem**: Freebuff Desktop, Freebuff Cloud (a browser workspace),
+  the CLI (`npm install -g freebuff`), and the iOS and Android apps, all on one
   account.
 
 ### Free offering and optional plans
@@ -236,7 +260,7 @@ Official links:
 - Documentation and getting started: <https://docs.freebuff.page/getting-started/>
 - CLI: <https://freebuff.com/cli>
 
-## Support continued development through Freebuff
+## Supporting development through Freebuff
 
 You can support this work indirectly by joining Freebuff through the project's
 referral link:
@@ -256,10 +280,10 @@ What supporters get from Freebuff:
 - the ability to explore Freebuff's own referral programme from inside the
   product once you have an account.
 
-The referral link does **not** grant extra credits, free sessions, Freebucks, a
-signup bonus or any other special reward. Any benefit you receive from Freebuff
-is the benefit available to ordinary Freebuff users; the link only tells Freebuff
-who referred you.
+This page does not promise extra credits, free sessions, Freebucks, a signup
+bonus or any other special reward. Any benefit you receive from Freebuff is the
+benefit available to ordinary Freebuff users; the link only tells Freebuff who
+referred you. Freebuff's current terms govern what a referral actually provides.
 
 ### How the referral supports development
 
@@ -272,18 +296,144 @@ sessions or usage allowances.
 Eligibility is decided by Freebuff, not by this project. At the time of writing
 the rules require the new account to sign up with a GitHub account of a minimum
 age and to actually use the service — creating an account alone is not enough —
-and rewards are capped and subject to change. No fixed reward, amount or
-approval is promised here.
+and reward amounts, eligibility and limits can change. No fixed reward, amount or
+approval is promised here. Check Freebuff's current terms and the referral
+details shown in the product before relying on any reward.
 
 This is **indirect support**: it is capacity to do development work, not money
 paid to this project. It is not a donation, and nothing is transferred to the
 maintainer as cash.
 
-### How this can benefit more than one project
+## Qoder
 
-The development workflow that Freebuff supports is not limited to AI10M.
-Additional development capacity helps with work across the other projects we
-maintain or contribute to:
+[Qoder](https://qoder.com/) is an agentic coding platform: instead of stopping at
+a suggestion or a chat reply, it is built around an end-to-end loop that
+understands a task and its context, plans the work, uses tools to execute it,
+verifies the result and iterates toward the requested outcome. Qoder describes
+itself as a family of agentic products rather than a single application.
+
+### The surfaces are not the same product
+
+Qoder's own documentation distinguishes these, and their capabilities differ.
+Check the documentation for the surface you install:
+
+| Surface | What it is | Notes |
+| --- | --- | --- |
+| **Qoder IDE** | A standalone editor for coding directly with agents | The standalone editor experience, including Experts Mode |
+| **Qoder desktop app** | A separate agent workspace for delegating tasks | Qoder documents it as a different product from the IDE |
+| **JetBrains plugin** | Qoder inside JetBrains IDEs | Capability set may differ from the standalone IDE |
+| **CLI** | A terminal-based agent | For command-line and scripted workflows |
+| **Cloud Agents / Agent SDK** | Managed execution and programmatic integration | For running agents off your machine or embedding them |
+| **Mobile and web** | Companion access | Capabilities vary by surface |
+
+### What the agent does
+
+Across those surfaces, the documented capabilities relevant to real project work
+are:
+
+- **Project context and codebase understanding** through codebase indexing,
+  Rules and persistent context; the paid plans add Repo Wiki, which generates and
+  maintains structured documentation for a repository.
+- **Planning multi-step work** before execution, with a plan you can review and
+  adjust; Experts Mode adds a Lead Agent that decomposes the task and schedules
+  specialist agents.
+- **Searching and navigating project files**, locating code and mapping
+  dependencies as part of a task.
+- **Editing across multiple files**, including frontend and backend code in one
+  task.
+- **Running terminal commands** through the agent's terminal tool; whether a
+  command needs confirmation depends on your permissions and execution settings.
+- **Testing and verifying changes** — the QA role runs tests and builds and
+  collects evidence, a code reviewer checks the result, and a debug role
+  reproduces failures.
+- **Iterating on feedback**: you can intervene during a run, adjust the plan or
+  add requirements, and the agent continues from there.
+- **Agent workflows and integrations**: single-agent Agent Mode, multi-agent
+  Experts Mode, Custom Agents, Skills, Plugins, MCP servers, Hooks and commands.
+
+### Plans
+
+At the time of writing, Qoder lists a Free plan with limited completions and
+next edits and bring-your-own-key support; eligible new accounts can claim a
+one-time 2-week Pro trial that includes 300 Credits. Paid individual plans are
+Lite at $10/month, Pro at $20/month, Pro+ at $60/month and Ultra at $200/month,
+with monthly Credit allowances. Repo Wiki and Experts Mode are listed as
+paid-plan features; the Pro trial includes them. Credit packs and
+limited-time offers also exist. Prices, allowances and feature gating change —
+check the official pricing page before subscribing.
+
+Official links:
+
+- Website: <https://qoder.com/>
+- Documentation: <https://docs.qoder.com/>
+- Pricing and plans: <https://docs.qoder.com/account/pricing>
+- Downloads (IDE, JetBrains plugin, CLI): <https://qoder.com/download>
+
+## Supporting development through Qoder
+
+You can also support this work by joining Qoder through its referral campaign
+link:
+
+> **[Explore Qoder →](https://qoder.com/activities?referral_code=EkK0VZZRZz9fGSCzemIV2N20ii0RCeCA)**
+
+Qoder runs this as a **limited-time Invite Friends campaign**, not a permanent
+programme. It began on **29 October 2026**; Qoder lists the end date as **TBD**
+and says it will be announced on the campaign page. The terms below were checked
+against Qoder's official documentation on **2026-12-06**. They can change, and
+Qoder states that it may adjust or terminate the campaign at any time. Always
+read the current official terms before participating:
+<https://docs.qoder.com/events/invite-friends>.
+
+### What the invited user receives
+
+Qoder advertises an ordinary new-user offer for eligible accounts: a 2-week Pro
+trial with 300 Credits, once per account, with eligibility verified by Qoder.
+That welcome offer is general, not a referral-specific bonus. In addition, the
+campaign gives the invited user **500 Credits** if they make their **first paid
+subscription** (individual Lite, Pro, Pro+ or Ultra) within 30 days of
+registration. That 500-Credit reward is specific to the campaign; it is not a
+signup bonus, and registering alone does not trigger it.
+
+### What the referrer may receive
+
+The referrer may receive Credits if the invited user completes the campaign
+tasks. These are usage Credits for Qoder, not cash:
+
+| Task | What the invited user must do | Referrer reward | Invited user reward |
+| --- | --- | --- | --- |
+| Registration | Start at least one task or conversation within 7 days of registering | 50 Credits | — |
+| Activity | Start at least one task or conversation on 3 days within 7 days of registering | 100 Credits | — |
+| First purchase | Make a first paid subscription to an individual Lite/Pro/Pro+/Ultra plan within 30 days of registering (add-on credit packs excluded) | 1,000 Credits | 500 Credits |
+
+- A single invited user who completes all three tasks yields the referrer up to
+  **1,150 Credits**; the invited user receives 500 Credits for the purchase.
+- Rewards are paid out on the 8th day after registration (registration and
+  activity) and the 14th day after the first purchase, and are valid for 30 days
+  after they arrive.
+- Each referrer can have at most **50 new users** counted in the campaign. The
+  limit is shared across all three tasks and is consumed by registration, even
+  if the invited user never completes a later task.
+- Eligibility: referrers must be registered Qoder users; invited users must
+  never have registered for Qoder, can be linked to only one referrer, and the
+  relationship cannot be added after registration. Campaign benefits are
+  non-transferable and cannot be redeemed for cash, and Qoder states that
+  benefits obtained through abnormal means — such as virtualized environments,
+  altered network settings or falsified device information — are not eligible.
+  Qoder also states that only users using real devices normally are eligible.
+
+### What this is and is not
+
+This is an indirect way to support the work: if a referral qualifies, the
+maintainer may receive Qoder Credits that can be used for further development.
+It is **not** a donation, no money is transferred, and no reward is guaranteed —
+a registration alone earns nothing, and the campaign may end or change. Qoder is
+not funding this repository and has no involvement in it.
+
+## How referral support helps more than one project
+
+The development capacity that referral rewards may provide is not limited to
+AI10M. Additional capacity helps with work across the other projects we maintain
+or contribute to:
 
 - knowledge and technical experience collected during development carries over
   to other codebases;
@@ -294,31 +444,33 @@ maintain or contribute to:
 - AI10M is one example of the open-source work that can benefit from this wider
   effort.
 
-The projects this can apply to are listed under
-[More Open-Source Projects](#more-open-source-projects): AI10M itself and
-[Obscura Improved](https://github.com/PyroBuilds-cyber/obscura.improved).
-
-Freebuff does not fund these repositories directly, and referral rewards are not
-automatically distributed between projects. The accurate description is that
-rewards may provide additional development capacity, while the knowledge gained
-through that work can contribute to improvements across relevant projects.
+Neither Freebuff nor Qoder funds these repositories directly, and referral
+rewards are not automatically distributed between projects. The accurate
+description is that rewards may provide additional development capacity, while
+the knowledge gained through that work can contribute to improvements across
+relevant projects.
 
 ## PayPal donations
 
-If you would rather contribute directly than use Freebuff, this project accepts
-voluntary PayPal donations. The QR code below is the project's donation code.
+If you would rather contribute directly than use a referral link, this project
+accepts voluntary PayPal donations. The QR code below is the project's donation
+code.
 
 ![PayPal donation QR code for AI10M](paypal/qr_code/donation_qr.webp)
 
-Scan the code with the PayPal mobile app to open the donation option and choose
-an amount. Donations are **entirely voluntary**. They help cover ongoing
-development, testing on additional hardware and Windows builds, maintenance and
-the infrastructure used for builds and experiments. Nothing about the project
-depends on them: the code and documentation remain public either way.
+Scanning the code with the PayPal mobile app is intended to open the donation
+option, where you can choose an amount. Donations are **entirely voluntary**.
+They help cover ongoing development, testing on additional hardware and Windows
+builds, maintenance and the infrastructure used for builds and experiments.
+Nothing about the project depends on them: the code and documentation remain
+public either way.
 
 The image is stored in the repository at
 [`paypal/qr_code/donation_qr.webp`](paypal/qr_code/donation_qr.webp) and is
 committed as supplied.
+
+No tax-deductibility is claimed or implied, and this project is not presented as
+a charity.
 
 ### If you cannot scan the code
 
@@ -342,15 +494,17 @@ exists.
 AI10M is one project within a wider, evolving open-source development effort.
 These are the repositories involved today:
 
-- **AI10M** — <https://github.com/PyroBuilds-cyber/AI10M>. The Windows-native
-  support work documented in this repository: three small Rust backends that
-  bring the upstream dense-context, scheduling and webserver ideas to native
-  Windows APIs, with tests and stated limits.
-- **Obscura Improved** — <https://github.com/PyroBuilds-cyber/obscura.improved>.
-  A fork of the Obscura headless browser engine, written in Rust for web
-  scraping and AI-agent automation: real JavaScript through V8, Chrome DevTools
-  Protocol support, and a drop-in replacement for headless Chrome with
-  Puppeteer and Playwright. It is Apache-2.0 licensed, and its upstream is
+- **AI10M** —
+  <https://github.com/PyroBuilds-cyber/AI10M/tree/webscale-intelligence/windows-support>.
+  The Windows-native support work documented in this repository: three small
+  Rust backends that bring the upstream dense-context, scheduling and webserver
+  ideas to native Windows APIs, with tests and stated limits.
+- **Obscura Improved** —
+  <https://github.com/PyroBuilds-cyber/obscura.improved>. A fork of the Obscura
+  headless browser engine, written in Rust for web scraping and AI-agent
+  automation: real JavaScript through V8, Chrome DevTools Protocol support, and
+  a drop-in replacement for headless Chrome with Puppeteer and Playwright. It is
+  Apache-2.0 licensed, and its upstream is
   [`h4ckf0r0day/obscura`](https://github.com/h4ckf0r0day/obscura). Its scope is
   browser automation, not AI10M's process-density research; the projects are
   separate codebases with their own upstreams, scopes and histories.
@@ -367,12 +521,17 @@ features.
 
 The arrangement is meant to be mutually useful without inventing benefits.
 
-If you are curious about agentic development, Freebuff is a free way to try it
-on your own projects — build, test and debug with agents, and compare
-AI-assisted tools on real work. See [Freebuff Desktop](#freebuff-desktop) for
-what it provides and what is free.
+Both platforms are simply examples of tools you can use to explore AI-assisted
+and agentic development:
 
-If you want to help AI10M specifically, the most valuable contributions are:
+- Freebuff is a free way to try AI-assisted development on your own projects,
+  with agents for building, testing and debugging. See
+  [Freebuff Desktop](#freebuff-desktop).
+- Qoder is an agentic coding platform for delegating multi-step development
+  work, with planning, parallel specialists and verification. See
+  [Qoder](#qoder).
+
+You can also help AI10M specifically by:
 
 - **testing** the Windows implementation on your hardware;
 - **reporting bugs and compatibility problems** with reproducible detail;
@@ -387,14 +546,16 @@ on API-level reasoning rather than an actual Windows 10 run, which is exactly th
 kind of gap an outside tester can close.
 
 If you prefer direct support, the [PayPal donation](#paypal-donations) option
-exists for that. Neither using Freebuff nor making a donation is a requirement
-for using, building or contributing to any of these projects.
+exists for that. Using Freebuff, using Qoder and making a donation are all
+optional; none is a requirement for using, building or contributing to any of
+these projects.
 
 ## Independence and attribution
 
-AI10M is not sponsored, endorsed or maintained by Freebuff. Freebuff is a
-development tool this project happens to use, and the referral link is an
-ordinary referral arrangement available to its users.
+Freebuff and Qoder are separate, independent products. They are not the same
+product, neither owns or operates the other, and neither sponsors, endorses or
+maintains AI10M. Each referral link is an ordinary referral arrangement offered
+by that platform, and both are optional.
 
 AI10M is part of a broader open-source effort, but the projects do not all share
 the same ownership, maintainers or funding arrangements. In particular:

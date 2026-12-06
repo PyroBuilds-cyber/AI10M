@@ -9,9 +9,11 @@ persistent, searchable provenance store; this file is the reviewable index for
 the repository. Memory IDs are linked, not invented. Where no appropriate
 record exists, the gap is named below.
 
-This revision is **map version 7**: the version-6 remote-naming correction, the
-public documentation pass (`SUPPORT.md`, the donation QR image and the
-`CREDITS.md` cross-reference) and the corrected publication record in §8.
+This revision is **map version 8**: the version-7 public support documentation
+pass, committed locally as `a82cc33`, and this pass, which adds Qoder as a
+second referral platform with its verified campaign terms, updates the
+`CREDITS.md` cross-reference and advances the map's counts and commit
+inventory.
 It changes no evidence. The repeated per-record descriptions, contribution
 mapping and review ledger are merged into one canonical record index in §3; tag
 coverage is merged
@@ -23,8 +25,9 @@ complete historical tag index remains in Appendix A. The published packaging
 commit remains `7becac463351d3b85269ff86824c5da782a62eee` and is unchanged.
 Consolidation `56dba7b` and the remote-naming record `c34e1f2` were published to
 the fork on 2026-12-06; the verified remote head was then
-`c34e1f28575bf8324e41900be1fd00bd4396b857`. This documentation pass is a new
-local commit on top of them and is not pushed at the time of writing.
+`c34e1f28575bf8324e41900be1fd00bd4396b857`. The support-documentation commit
+`a82cc33` and this Qoder documentation pass are new local commits on top of
+them and are not pushed at the time of writing.
 
 | Field | Value |
 |---|---|
@@ -33,8 +36,8 @@ local commit on top of them and is not pushed at the time of writing.
 | Upstream | `artemyarulin/AI10M` |
 | Upstream baseline | `ee88d8a2a77b9b43ecd7b16c42a2fdfd3d3ee714` |
 | Published fork HEAD | `c34e1f28575bf8324e41900be1fd00bd4396b857` (verified 2026-12-06) |
-| Map state | Documentation pass local; published head is `c34e1f2` |
-| Map version | 7 |
+| Map state | Two documentation commits local (`a82cc33`, this pass); published head is `c34e1f2` |
+| Map version | 8 |
 | Last verified | 2026-12-06 |
 | Map scope | Fork contributions relative to upstream; current branch and relevant history |
 | Root README | Byte-for-byte identical to upstream; not modified by this map |
@@ -42,9 +45,10 @@ local commit on top of them and is not pushed at the time of writing.
 The map was verified from the actual Git object database, the published remote
 branch, GitHub metadata, `CREDITS.md`, and the Agentic Brain records indexed in
 §3. The branch diff is **19 added files and no modified upstream files**. The
-consolidation and remote-naming records changed only `PROVENANCE.md`. This
-documentation pass adds `SUPPORT.md` and the donation QR image and updates
-`CREDITS.md` and `PROVENANCE.md`; it changes no code or tag, modifies no
+consolidation and remote-naming records changed only `PROVENANCE.md`. The
+support-documentation commit `a82cc33` added `SUPPORT.md` and the donation QR
+image and updated `CREDITS.md` and this map. This Qoder pass expands `SUPPORT.md`
+and updates `CREDITS.md` and the map; it changes no code or tag, modifies no
 upstream file and rewrites no history.
 
 ### Authority and relationship to CREDITS
@@ -54,9 +58,10 @@ index**. `CREDITS.md` remains a separate attribution statement and source; it is
 not silently rewritten by this map. Where `CREDITS.md` is incomplete or
 ambiguous, the discrepancy is recorded in §6 rather than hidden. `CREDITS.md`
 links to this map and uses the same role boundaries; both documents were
-updated together in `7becac4`. This documentation pass adds a `SUPPORT.md`
-cross-reference to `CREDITS.md` without changing any attribution boundary.
-Future changes should keep the cross-reference current.
+updated together in `7becac4`. `a82cc33` added a `SUPPORT.md` cross-reference
+to `CREDITS.md`, and this pass extends that reference to both platforms, without
+changing any attribution boundary. Future changes should keep the
+cross-reference current.
 
 The root `README.md` remains upstream documentation and must not be used as a
 fork credit ledger.
@@ -176,13 +181,14 @@ roles. The fork does not imply that PyroLif/Pyrolift Studio created AI10M.
 | Files added by the branch | 19 |
 | Upstream files modified by the branch | 0 |
 | Current HEAD tree files | 58 |
-| Branch commits relative to upstream | 18 |
+| Branch commits relative to upstream | 19 |
 
-The 18 branch commits include 17 implementation/documentation commits by
+The 19 branch commits include 18 implementation/documentation commits by
 Buffy/Codebuff and one historical research/tagging commit by WebScale
 Intelligence. The Codebuff commits are the 13 commits through `49cfde1`, the
 packaging commit `7becac4`, consolidation `56dba7b`, the remote-naming record
-`c34e1f2`, and this documentation pass, whose hash is recoverable with
+`c34e1f2`, the support-documentation commit `a82cc33`, and this Qoder
+documentation pass, whose hash is recoverable with
 `git log -1 --format=%H -- PROVENANCE.md` once committed. No upstream
 commit was rewritten. The full commit inventory is in
 [Commit inventory](#commit-inventory).
@@ -196,10 +202,10 @@ current unless marked historical.
 
 | Added file | Added | Later commits | Contribution | Tag | Records |
 |---|---|---|---|---|---|
-| `CREDITS.md` | `92d9601` | `7becac4` | Fork-specific attribution and acknowledgement document kept separate from the root README; records MuroAXO as an independent agentic-tooling organisation, names the upstream author, and records the commit execution identities. | none | `mem-b7c20f92dd3f43dc`; `mem-c8316737c88cfb4d`; `mem-d7fe31544dfb854e`; `mem-371642c99d63fd1f` |
-| `PROVENANCE.md` | `7becac4` | `56dba7b`, `c34e1f2`, this documentation pass | Human-readable repository-level provenance map (this document); links commits, tags, roles and records without changing the upstream README. | none | `mem-b7c20f92dd3f43dc`; `mem-5464f2248226bea8` |
-| `SUPPORT.md` | this documentation pass | — | Public onboarding and support document: project status and stated limits, build/test instructions, contribution paths, Freebuff Desktop description, referral explanation, PayPal donation QR section and related projects. | none | `mem-20261206T180433-ffc2` |
-| `paypal/qr_code/donation_qr.webp` | this documentation pass | — | Supplied PayPal donation QR image, committed byte-for-byte as supplied (SHA-256 `797cb3f6dcf65a761fa6434b134b2077e6fcc68871cbd4f92fe20caaf43e094f`); binary asset, no provenance tag. | none | `mem-20261206T180433-ffc2` |
+| `CREDITS.md` | `92d9601` | `7becac4`, `a82cc33`, this Qoder documentation pass | Fork-specific attribution and acknowledgement document kept separate from the root README; records MuroAXO as an independent agentic-tooling organisation, names the upstream author, and records the commit execution identities. | none | `mem-b7c20f92dd3f43dc`; `mem-c8316737c88cfb4d`; `mem-d7fe31544dfb854e`; `mem-371642c99d63fd1f` |
+| `PROVENANCE.md` | `7becac4` | `56dba7b`, `c34e1f2`, `a82cc33`, this Qoder documentation pass | Human-readable repository-level provenance map (this document); links commits, tags, roles and records without changing the upstream README. | none | `mem-b7c20f92dd3f43dc`; `mem-5464f2248226bea8` |
+| `SUPPORT.md` | `a82cc33` | this Qoder documentation pass | Public onboarding and support document: project status and stated limits, build/test instructions, contribution paths, Freebuff Desktop and Qoder descriptions, both referral arrangements with their verified campaign terms, PayPal donation QR section and related projects. | none | `mem-20261206T180433-ffc2` |
+| `paypal/qr_code/donation_qr.webp` | `a82cc33` | — | Supplied PayPal donation QR image, committed byte-for-byte as supplied (SHA-256 `797cb3f6dcf65a761fa6434b134b2077e6fcc68871cbd4f92fe20caaf43e094f`); binary asset, no provenance tag. | none | `mem-20261206T180433-ffc2` |
 | `poc/windows-native/.gitignore` | `350e99f` | — | Keeps the Windows build output out of Git (build hygiene). | none | `mem-5464f2248226bea8`; `mem-9ed6a083cedd045f` |
 | `poc/windows-native/Cargo.lock` | `350e99f` | — | Dependency-free lockfile for the new crate (generated lockfile). | none | `mem-9ed6a083cedd045f`; `mem-5464f2248226bea8` |
 | `poc/windows-native/Cargo.toml` | `350e99f` | `4254d42`, `3e64fe7` | Package, library, binaries, release profile, unwind requirement (crate/build metadata). | none | `mem-9ed6a083cedd045f`; `mem-6bd854899703933e`; `mem-c630320262ab0c06` |
@@ -230,9 +236,11 @@ file is tagged, and no new tag is warranted.
 
 `PROVENANCE.md` is the map itself. It was committed on this branch in `7becac4`,
 the same commit as the `CREDITS.md` link and the documentation corrections. The
-consolidation and remote-naming records modified only the map; this
-documentation pass also updates `CREDITS.md` and adds two files. A file cannot
-record its own commit hash; §8 gives the command that recovers it.
+consolidation and remote-naming records modified only the map. The
+support-documentation commit `a82cc33` added the two files and updated
+`CREDITS.md` and this map; this Qoder pass updates `SUPPORT.md`, `CREDITS.md`
+and the map. A file cannot record its own commit hash; §8 gives the command
+that recovers it.
 
 ### Upstream files modified by the branch
 
@@ -280,11 +288,13 @@ All hashes are relative to the upstream baseline `ee88d8a`:
 | `7becac463351d3b85269ff86824c5da782a62eee` | Buffy/Codebuff | Added this map, the `CREDITS.md` provenance link and execution history, the upstream-author naming, the Windows README path placeholder and the `build.ps1` MSVC tag reference; no upstream file. No push occurred at packaging; published to the fork afterwards. | `mem-b7c20f92dd3f43dc`; `mem-c8316737c88cfb4d`; `mem-d7fe31544dfb854e`; `mem-371642c99d63fd1f` |
 | consolidation `56dba7b` (`docs: consolidate provenance map`) | Buffy/Codebuff | Merged the record descriptions, mapping and ledger into the canonical §3 index; merged tag coverage into the §2 contribution table; moved path privacy into §6; kept the complete Appendix A. Documentation only; no code, tag, upstream file or evidence change. Local at the time; published to the fork on 2026-12-06. | `mem-b7c20f92dd3f43dc`; `mem-5464f2248226bea8`; `mem-371642c99d63fd1f` |
 | this remote-naming record (`docs: record corrected remote naming`) | Buffy/Codebuff | Recorded the read-only pre-check, the applied `origin`/`upstream` swap, the push default, the branch tracking and the dry-run verification of both branches' push destinations in §8; updated the map's baseline refs to `upstream/main`. Documentation only; no code, tag, upstream file or evidence change. Local at the time; published to the fork on 2026-12-06. | `mem-b7c20f92dd3f43dc`; `mem-5464f2248226bea8` |
-| this documentation pass (`docs: add public support documentation`) | Buffy/Codebuff | Added `SUPPORT.md` and the supplied donation QR image, added the `SUPPORT.md` cross-reference to `CREDITS.md`, and corrected the publication state and file/commit counts in this map. Documentation and one binary asset; no code, tag or upstream file change. Local, not pushed at the time of writing. | `mem-20261206T180433-ffc2` |
+| `a82cc33820402d48475e2c2559c7ed400172c8ea` (`docs: add public support documentation`) | Buffy/Codebuff | Added `SUPPORT.md` and the supplied donation QR image, added the `SUPPORT.md` cross-reference to `CREDITS.md`, and corrected the publication state and file/commit counts in this map. Documentation and one binary asset; no code, tag or upstream file change. Local, not pushed at the time of writing. | `mem-20261206T180433-ffc2` |
+| this Qoder documentation pass (`docs: document Qoder and its referral terms`) | Buffy/Codebuff | Added the Qoder product, capability, plan and campaign sections to `SUPPORT.md`, extended the `CREDITS.md` cross-reference to both platforms, and advanced the map's counts, commit inventory and publication record. Documentation only; no code, tag or upstream file change. Local, not pushed at the time of writing. | `mem-20261206T180433-ffc2` |
 
 A file cannot contain its own commit hash. The packaging row is the published
 commit `7becac4`; the consolidation row is `56dba7b`; the remote-naming row is
-`c34e1f2`. The documentation-pass row is recoverable with
+`c34e1f2`, and the support-documentation commit is `a82cc33`. The Qoder
+documentation row is recoverable with
 `git log -1 --format=%H -- PROVENANCE.md`, which returns the latest commit
 touching this file until a later commit changes it.
 
@@ -318,7 +328,7 @@ fork on 2026-12-06 by fast-forward.
 
 Existing records are used where their subject matches. New records were
 created only where the repository had no appropriate record; their IDs are real
-Agentic Brain IDs, not placeholders. §3 is the single canonical index: 23
+Agentic Brain IDs, not placeholders. §3 is the single canonical index: 24
 records are attached to branch evidence and 19 are reviewed but not attached.
 
 The 16-file inventory record `mem-5464f2248226bea8` was created before this map
@@ -365,13 +375,13 @@ tag or historical row.
 | `mem-5464f2248226bea8` | AI10M branch contribution inventory: 16 added, 0 upstream modified | 16-file contribution inventory; supports the pre-map diff and the map as the 17th file. | Created for this map; point-in-time record of the pre-map branch diff. |
 | `mem-c8316737c88cfb4d` | AI10M attribution and licensing verification gaps | Open-evidence record; supports the licence, naming, model and ownership gaps in §5 and §6. | Created for this map; an evidence-gap record, not independent proof of the claims. |
 | `mem-d7fe31544dfb854e` | MuroAXO independent organisation attribution | Documentation decision; supports the MuroAXO boundary in §5 and §6. | Created for the 2026-12-06 clarification; coordinated with the gap record; asserts no legal incorporation, ownership or corporate-structure details. |
-| `mem-0a8f4a6c6738c2d9` | Windows HTTP semantics and process memory at `35ee1b6` | Exact commit record; supports HTTP GET/HEAD/400 behavior and process-memory reporting in `platform.rs` and `webserver.rs`. | Created for this pass. |
-| `mem-41af59a1fedf291e` | Windows failed-request budget and validation at `8a6a5ae` | Exact commit record; supports admission and bad-request handling in `webserver.rs` and the Winsock CLI. | Created for this pass. |
-| `mem-d0ecbd7881bedbe2` | Windows scheduler shutdown and request validation at `39ceb26` | Exact commit record; supports bounded cleanup and validation in `scheduler.rs`. | Created for this pass; related final-state record `mem-6c7a2f7cf150f589`. |
-| `mem-c952b38ab8325d57` | Windows lifecycle hardening and bounded soak at `a89a575` | Exact commit record; supports lifecycle tests and bounded soak in `scheduler.rs` and the test suite. | Created for this pass; related hardening result `mem-0ec1d38ac7cad493`. |
-| `mem-88b13ea6c9e4f95f` | Fiber panic injection made test-only at `c95df41` | Exact commit record; supports the test seam in `fibers.rs`. | Created for this pass; related audit `mem-7451a25c8be19397`. |
-| `mem-371642c99d63fd1f` | AI10M attribution documentation history `95c1144`..`92d9601` | Exact documentation sequence; supports `CREDITS.md`, the temporary README credit and its restoration, and `7becac4`. | Created for this pass. |
-| `mem-c4d41e1fdd3c7877` | Provenance tag cleanup `d08da5b` and `3e64fe7` | Exact tag-history record; supports §4 and the historical tag sets. | Created for this pass. |
+| `mem-0a8f4a6c6738c2d9` | Windows HTTP semantics and process memory at `35ee1b6` | Exact commit record; supports HTTP GET/HEAD/400 behavior and process-memory reporting in `platform.rs` and `webserver.rs`. | Created for the packaging pass (`7becac4`). |
+| `mem-41af59a1fedf291e` | Windows failed-request budget and validation at `8a6a5ae` | Exact commit record; supports admission and bad-request handling in `webserver.rs` and the Winsock CLI. | Created for the packaging pass (`7becac4`). |
+| `mem-d0ecbd7881bedbe2` | Windows scheduler shutdown and request validation at `39ceb26` | Exact commit record; supports bounded cleanup and validation in `scheduler.rs`. | Created for the packaging pass (`7becac4`); related final-state record `mem-6c7a2f7cf150f589`. |
+| `mem-c952b38ab8325d57` | Windows lifecycle hardening and bounded soak at `a89a575` | Exact commit record; supports lifecycle tests and bounded soak in `scheduler.rs` and the test suite. | Created for the packaging pass (`7becac4`); related hardening result `mem-0ec1d38ac7cad493`. |
+| `mem-88b13ea6c9e4f95f` | Fiber panic injection made test-only at `c95df41` | Exact commit record; supports the test seam in `fibers.rs`. | Created for the packaging pass (`7becac4`); related audit `mem-7451a25c8be19397`. |
+| `mem-371642c99d63fd1f` | AI10M attribution documentation history `95c1144`..`92d9601` | Exact documentation sequence; supports `CREDITS.md`, the temporary README credit and its restoration, and `7becac4`. | Created for the packaging pass (`7becac4`). |
+| `mem-c4d41e1fdd3c7877` | Provenance tag cleanup `d08da5b` and `3e64fe7` | Exact tag-history record; supports §4 and the historical tag sets. | Created for the packaging pass (`7becac4`). |
 | `mem-0ec1d38ac7cad493` | Windows hardening, panic recovery and soak evidence at `4254d42` | Hardening result; supports panic recovery, bounded slow requests and the 16-test/soak evidence. | Existing; verified. |
 | `mem-4d2f885324180c1c` | MSVC target verified with local rust-std | MSVC evidence; supports `build.ps1 -MsvcSysroot` and the README MSVC section. | Existing; early 4/4 MSVC snapshot, not the current suite. |
 | `mem-5c46298c08715339` | Windows 10 execution unavailable; API baseline only | Limitation; supports the README/tests Windows 10 boundary. | Existing; API baseline only, no execution claim. |
@@ -379,7 +389,7 @@ tag or historical row.
 | `mem-c630320262ab0c06` | Panic strategy: unwind with explicit fiber and HTTP worker boundaries | Design record; supports panic boundaries in `fibers.rs`, `webserver.rs` and `Cargo.toml`. | Existing; verified. |
 | `mem-6c7a2f7cf150f589` | Final Windows port state `39ceb26` | Final-state evidence; supports the scheduler row and later state check. | Existing; verified. |
 | `mem-7451a25c8be19397` | Final independent audit: Windows stage merge readiness and residual limits | Audit evidence; supports the test seam and final audit reference. | Existing; no known P0 defect. |
-| `mem-20261206T180433-ffc2` | AI10M public support documentation and corrected publish record | Documentation and publication evidence; supports `SUPPORT.md`, the donation QR image, the `CREDITS.md` cross-reference and the corrected remote state in §8. | Created for this pass; records what was verified, not independent proof of the PayPal destination or Freebuff's programme. |
+| `mem-20261206T180433-ffc2` | AI10M public support documentation and corrected publish record | Documentation and publication evidence; supports `SUPPORT.md`, the donation QR image, the `CREDITS.md` cross-reference and the corrected remote state in §8. | Created for the support-documentation commit (`a82cc33`); records what was verified, not independent proof of the PayPal destination or Freebuff's programme. |
 
 ### Reviewed records not attached (19)
 
@@ -443,7 +453,7 @@ or an AI model authored the code.
 | `3e64fe7` | 7 scoped tags in 7 branch-added Windows files; generic tags removed from `Cargo.toml`, `README.md` and three binaries | Current baseline for the tag set |
 | `49cfde1` | 7 tags unchanged; toolchain file added without a tag | Current |
 | `7becac4` | 7 tags unchanged; packaging commit | Current; published |
-| `56dba7b`, `c34e1f2` and this documentation pass | 7 tags unchanged; no new tag | Current; `c34e1f2` published, this pass local |
+| `56dba7b`, `c34e1f2`, `a82cc33` and this Qoder documentation pass | 7 tags unchanged; no new tag | Current; `c34e1f2` published, `a82cc33` and this pass local |
 
 The historical tag pass is recorded in `mem-f6d5a5bd867de16e` (“129 repository
 tags + 24 document tags = 153 total”). The 129 repository tags are corroborated
@@ -480,7 +490,7 @@ substitute for another.
 |---|---|---|
 | Upstream author/maintainer | **Artem Yarulin** (`artemyarulin`) | Six upstream commits and GitHub parent link; original README is unchanged. Not a fork contributor. |
 | Fork ownership, direction, oversight | **PyroBuilds-cyber** | GitHub fork owner. This role is ownership/direction/review, not evidence of direct commit authorship; no branch commit is authored by this account. |
-| Implementation work reflected in Git metadata | **Codebuff team** | 17 branch commits authored by `Buffy <noreply@codebuff.com>` with Codebuff co-author lines: the 13 commits through `49cfde1`, the packaging commit `7becac4`, consolidation `56dba7b`, remote-naming `c34e1f2`, and this documentation pass. This is the actual commit execution identity visible in Git. |
+| Implementation work reflected in Git metadata | **Codebuff team** | 18 branch commits authored by `Buffy <noreply@codebuff.com>` with Codebuff co-author lines: the 13 commits through `49cfde1`, the packaging commit `7becac4`, consolidation `56dba7b`, remote-naming `c34e1f2`, the support-documentation commit `a82cc33`, and this Qoder documentation pass. This is the actual commit execution identity visible in Git. |
 | Model attribution (project-stated) | **DeepSeek V4.1 Flash** | Stated in `CREDITS.md` as the AI-assisted engineering model and in the project attribution. Repository metadata does not independently name the model; this row records the project's stated attribution, not an independently verified fact. See `mem-c8316737c88cfb4d`. |
 | Independent agentic tooling organisation | **MuroAXO** | Stated in `CREDITS.md` as an independent organisation/entity, separate from PyroBuilds-cyber, the Codebuff team, and DeepSeek V4.1 Flash, that developed the in-house agentic tooling used during the workflow. MuroAXO is not credited with the original AI10M project or independent authorship of the Windows implementation. No repository evidence maps MuroAXO's tooling to Agentic Brain, Codebuff or the seven tags; see the gap record. The documentation decision is recorded in `mem-d7fe31544dfb854e`. |
 | Persistent memory and provenance | **Agentic Brain** | The `webscale-intelligence` project holds 43 live records for this work; 24 are attached in §3, and 19 are reviewed research/assignment/environment records not tied to a branch contribution. It supplied the memory references used by the tags and this map. |
@@ -523,10 +533,10 @@ residual evidence limits are stated here.
    parent repository `artemyarulin/AI10M`. That naming rests on Git author
    metadata and the GitHub parent link; no upstream file states an explicit
    copyright or maintainer notice. See `mem-c8316737c88cfb4d`.
-3. **Human/implementation distinction:** All 17 branch commits relative to
-   upstream except the historical tag pass are authored by
-   `Buffy <noreply@codebuff.com>` with Codebuff co-author lines; no branch
-   commit is authored by PyroBuilds-cyber. `CREDITS.md` describes
+3. **Human/implementation distinction:** All 18 non-tag branch commits relative
+   to upstream are authored by `Buffy <noreply@codebuff.com>` with Codebuff
+   co-author lines; the historical tag pass `985be9c` is authored by WebScale
+   Intelligence. No branch commit is authored by PyroBuilds-cyber. `CREDITS.md` describes
    PyroBuilds-cyber as the owner responsible for direction, review and release,
    and records the commit identities separately in its “Repository history and
    execution” section. Ownership/direction/review is not the same as commit
@@ -746,7 +756,7 @@ packaging and before this consolidation:
 
 - `git diff --name-status upstream/main..HEAD`: 17 additions, 0 modifications,
   0 deletions
-- Current HEAD tree files: 56
+- Tree files at this commit: 56
 - Branch commits relative to upstream: 15
 - Current tags: 7 tags in 7 files; no upstream tag
 - All 42 map memory IDs resolve in the `webscale-intelligence` Brain project;
@@ -767,7 +777,7 @@ At this consolidation:
   file, ignored artifact or remote configuration
 - `git diff --name-status upstream/main..HEAD`: 17 additions, 0 modifications,
   0 deletions
-- Current HEAD tree files: 56
+- Tree files at this commit: 56
 - Branch commits relative to upstream: 16 (15 Buffy/Codebuff, 1 WebScale
   Intelligence)
 - Current tags: 7 tags in 7 files; no upstream tag
@@ -797,7 +807,7 @@ At the remote-naming update:
   until the publish recorded below
 - `git diff --name-status upstream/main..HEAD`: 17 additions, 0 modifications,
   0 deletions
-- Current HEAD tree files: 56
+- Tree files at this commit: 56
 - Branch commits relative to upstream: 17 (16 Buffy/Codebuff, 1 WebScale
   Intelligence)
 - Current tags: 7 tags in 7 files; no upstream tag
@@ -805,7 +815,8 @@ At the remote-naming update:
 
 A file cannot record the hash of the commit that contains it. The hash of the
 packaging commit is `7becac4`; the hash of the consolidation is `56dba7b`; the
-hash of the remote-naming record is `c34e1f2`. This documentation pass is
+hash of the remote-naming record is `c34e1f2`, and the public
+support-documentation commit is `a82cc33`. This Qoder documentation pass is
 recoverable with:
 
 ```sh
@@ -899,18 +910,32 @@ independent transports:
 `7becac4` remains byte-identical and an ancestor of the remote tip, so the
 published packaging commit was not amended or rewritten.
 
-At this documentation pass:
+At the public support documentation commit (`a82cc33`):
 
 - Parent HEAD: `c34e1f28575bf8324e41900be1fd00bd4396b857` (published)
 - Parent tree: `8c5a6b8bbeaa93da282ff31d610727932defdec3`
 - `git diff --name-status upstream/main..HEAD`: 19 additions, 0 modifications,
   0 deletions
-- Current HEAD tree files: 58
+- Tree files at this commit: 58
 - Branch commits relative to upstream: 18 (17 Buffy/Codebuff, 1 WebScale
   Intelligence)
 - Current tags: 7 tags in 7 files; no upstream tag
-- This documentation pass is local and unpushed at the time of writing; the
-  published head remains `c34e1f2` until it is separately authorized and pushed
+- `a82cc33` is local and unpushed at the time of writing; the published head
+  remains `c34e1f2` until it is separately authorized and pushed
+
+At this Qoder documentation pass:
+
+- Parent HEAD: `a82cc33820402d48475e2c2559c7ed400172c8ea` (local)
+- Parent tree: `b020190c6d0fdcaeffcec8170dff09ef4a3d9d98`
+- `git diff --name-status upstream/main..HEAD`: 19 additions, 0 modifications,
+  0 deletions
+- Tree files at this commit: 58
+- Branch commits relative to upstream: 19 (18 Buffy/Codebuff, 1 WebScale
+  Intelligence)
+- Current tags: 7 tags in 7 files; no upstream tag
+- This Qoder documentation pass is local and unpushed at the time of writing;
+  the published head remains `c34e1f2` until it is separately authorized and
+  pushed
 
 ## Appendix A. Complete historical upstream tag index (`985be9c`)
 

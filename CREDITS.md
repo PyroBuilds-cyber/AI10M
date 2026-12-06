@@ -64,18 +64,19 @@ corporate structure.
 ## Supporting the project
 
 [`SUPPORT.md`](SUPPORT.md) explains what this Windows implementation currently
-does, how to build and test it, how to report problems, and the two voluntary
-ways to support continued development: joining Freebuff through the project's
-referral link, or a PayPal donation through the repository's QR code.
+does, how to build and test it, how to report problems, and the optional ways to
+support continued development: referral links for Freebuff Desktop and Qoder,
+or a PayPal donation through the repository's QR code.
 
 These are support arrangements, not attribution. They do not change the
 ownership, authorship, review responsibility or upstream lineage recorded
-above, and they do not make Freebuff a sponsor, endorser or maintainer of
-AI10M.
+above, and they do not make Freebuff or Qoder a sponsor, endorser or maintainer
+of AI10M.
 
 ## Provenance
 
 The repository-level provenance map is [`PROVENANCE.md`](PROVENANCE.md). It
 links this attribution to exact commits, source tags and Agentic Brain records
-without changing the upstream README. The map is committed on this branch in
-the same commit as this link, so the reference resolves in the branch tree.
+without changing the upstream README. The map and this link were introduced
+together in `7becac4`; later revisions update the map on the same branch, so the
+reference resolves in the branch tree.
