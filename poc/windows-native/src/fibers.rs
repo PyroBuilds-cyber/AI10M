@@ -7,6 +7,7 @@
 //! each fiber owns a stack.
 
 use crate::platform::memory_snapshot;
+use std::cell::Cell;
 use std::ffi::c_void;
 use std::time::Instant;
 
@@ -27,10 +28,14 @@ unsafe extern "system" {
     fn DeleteFiber(fiber: FiberHandle);
 }
 
+// Fibers alternate on one OS thread. `Cell` gives both the fiber entry point
+// and the scheduler shared references to this state without creating two
+// overlapping `&mut` borrows across a stack switch. There is no concurrent
+// access: only one fiber or the scheduler runs at a time.
 struct FiberState {
     rounds: u64,
-    work: u64,
-    done: bool,
+    work: Cell<u64>,
+    done: Cell<bool>,
     scheduler: FiberHandle,
     handle: FiberHandle,
 }
@@ -50,12 +55,15 @@ pub struct FiberReport {
 }
 
 unsafe extern "system" fn fiber_entry(parameter: *mut c_void) {
-    let state = &mut *(parameter as *mut FiberState);
+    // A shared reference is sound because `work` and `done` use `Cell` and
+    // only one fiber runs at a time. Never hold a `&mut FiberState` across
+    // `SwitchToFiber`: the scheduler also accesses the same fields there.
+    let state = unsafe { &*(parameter as *const FiberState) };
     for _ in 0..state.rounds {
-        state.work = state.work.wrapping_add(1);
+        state.work.set(state.work.get().wrapping_add(1));
         SwitchToFiber(state.scheduler);
     }
-    state.done = true;
+    state.done.set(true);
     // The scheduler observes `done` and never resumes this fiber again.
     SwitchToFiber(state.scheduler);
     std::process::abort();
@@ -76,6 +84,13 @@ pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport
         return Err("stack_bytes must be zero or at least 16 KiB".into());
     }
 
+    let committed_stack_bytes = fibers
+        .checked_mul(if stack_bytes == 0 { 0 } else { stack_bytes })
+        .ok_or_else(|| "fiber committed stack accounting overflow".to_string())?;
+    let reserved_stack_bytes = fibers
+        .checked_mul(stack_bytes)
+        .ok_or_else(|| "fiber reserved stack accounting overflow".to_string())?;
+
     let started = Instant::now();
     let scheduler = unsafe { ConvertThreadToFiber(std::ptr::null_mut()) };
     if scheduler.is_null() {
@@ -91,8 +106,8 @@ pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport
     for id in 0..fibers {
         let mut state = Box::new(FiberState {
             rounds,
-            work: 0,
-            done: false,
+            work: Cell::new(0),
+            done: Cell::new(false),
             scheduler,
             handle: std::ptr::null_mut(),
         });
@@ -115,32 +130,34 @@ pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport
         handles.push(handle);
     }
 
-    let committed_per_fiber = if stack_bytes == 0 { 0 } else { stack_bytes };
     let mut switches = 0u64;
     let mut remaining = fibers;
     while remaining > 0 {
-        for state in states.iter_mut() {
-            if state.done {
+        for state in states.iter() {
+            if state.done.get() {
                 continue;
             }
             unsafe {
                 SwitchToFiber(state.handle);
             }
             switches += 1;
-            if state.done {
+            if state.done.get() {
                 remaining -= 1;
             }
         }
     }
 
-    let total_work = states.iter().map(|state| state.work).sum();
+    let total_work = states.iter().map(|state| state.work.get()).sum();
     for handle in &handles {
         unsafe {
             DeleteFiber(*handle);
         }
     }
-    unsafe {
-        ConvertFiberToThread();
+    if unsafe { ConvertFiberToThread() } == 0 {
+        return Err(format!(
+            "ConvertFiberToThread failed: {}",
+            std::io::Error::last_os_error()
+        ));
     }
 
     let memory = memory_snapshot();
@@ -149,8 +166,8 @@ pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport
         rounds,
         switches,
         total_work,
-        committed_stack_bytes: fibers * committed_per_fiber,
-        reserved_stack_bytes: fibers * stack_bytes,
+        committed_stack_bytes,
+        reserved_stack_bytes,
         default_stack: stack_bytes == 0,
         working_set_bytes: memory.map(|snapshot| snapshot.working_set_bytes),
         peak_working_set_bytes: memory.map(|snapshot| snapshot.peak_working_set_bytes),

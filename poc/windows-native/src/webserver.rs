@@ -74,6 +74,7 @@ struct Counters {
     finished: AtomicU64,
     requests: AtomicU64,
     failed_requests: AtomicU64,
+    worker_errors: AtomicU64,
     bytes_in: AtomicU64,
     bytes_out: AtomicU64,
 }
@@ -126,6 +127,12 @@ pub fn serve_listener(
     let bound = listener
         .local_addr()
         .map_err(|error| format!("local_addr failed: {error}"))?;
+    if config.bind.port() != 0 && config.bind != bound {
+        return Err(format!(
+            "listener is bound to {bound}, but config.bind is {}",
+            config.bind
+        ));
+    }
     listener
         .set_nonblocking(true)
         .map_err(|error| format!("set_nonblocking failed: {error}"))?;
@@ -168,10 +175,24 @@ pub fn serve_listener(
         }
     }
 
+    let mut panicked = false;
     for handle in handles {
-        handle
-            .join()
-            .map_err(|_| "an HTTP worker panicked".to_string())?;
+        if handle.join().is_err() {
+            // A panic in one worker must not leave the remaining workers
+            // detached and running against a listener the caller believes is
+            // finished. Set stop before joining the rest of the pool.
+            stop.store(true, Ordering::Release);
+            panicked = true;
+        }
+    }
+    if panicked {
+        return Err("an HTTP worker panicked".to_string());
+    }
+    let worker_errors = counters.worker_errors.load(Ordering::Acquire);
+    if worker_errors != 0 {
+        return Err(format!(
+            "{worker_errors} HTTP worker(s) stopped on accept errors"
+        ));
     }
 
     Ok(ServerReport {
@@ -187,7 +208,41 @@ pub fn serve_listener(
     })
 }
 
+/// Resolve one admitted request slot even if `handle_connection` unwinds.
+/// This is the finite-run liveness guard: `finished` must advance on every
+/// path, not only after a successful `handle_connection` return.
+struct AdmissionGuard<'a> {
+    counters: &'a Counters,
+}
+
+impl Drop for AdmissionGuard<'_> {
+    fn drop(&mut self) {
+        self.counters.finished.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
 fn worker(
+    listener: Arc<TcpListener>,
+    counters: Arc<Counters>,
+    stop: Arc<AtomicBool>,
+    max_requests: Option<u64>,
+) {
+    // Catch an unwinding worker so it can signal stop and be reported as an
+    // error instead of leaving a no-max server waiting forever. Release builds
+    // use panic=abort, where process termination is the only possible outcome.
+    let worker_counters = Arc::clone(&counters);
+    let worker_stop = Arc::clone(&stop);
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+        worker_loop(listener, worker_counters, worker_stop, max_requests)
+    }));
+    if result.is_err() {
+        counters.worker_errors.fetch_add(1, Ordering::Relaxed);
+        stop.store(true, Ordering::Release);
+        eprintln!("HTTP worker panicked");
+    }
+}
+
+fn worker_loop(
     listener: Arc<TcpListener>,
     counters: Arc<Counters>,
     stop: Arc<AtomicBool>,
@@ -201,6 +256,9 @@ fn worker(
                     // The finite budget is exhausted; close without serving.
                     continue;
                 }
+                let _admission = AdmissionGuard {
+                    counters: &counters,
+                };
                 match handle_connection(stream) {
                     Ok((bytes_in, bytes_out)) => {
                         counters.bytes_in.fetch_add(bytes_in, Ordering::Relaxed);
@@ -209,16 +267,32 @@ fn worker(
                     }
                     Err(error) => {
                         counters.failed_requests.fetch_add(1, Ordering::Relaxed);
-                        eprintln!("connection error: {error}");
+                        // A client that resets is an intentional failure case,
+                        // not a server diagnostic; keep soak output readable.
+                        if !matches!(
+                            error.kind(),
+                            io::ErrorKind::ConnectionReset
+                                | io::ErrorKind::ConnectionAborted
+                                | io::ErrorKind::BrokenPipe
+                                | io::ErrorKind::UnexpectedEof
+                        ) {
+                            eprintln!("connection error: {error}");
+                        }
                     }
                 }
-                counters.finished.fetch_add(1, Ordering::Relaxed);
+                // `AdmissionGuard` drops here, or during unwinding above.
             }
             Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
                 std::thread::sleep(Duration::from_millis(1));
             }
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
             Err(error) => {
+                // Without this signal a finite/max_requests server could wait
+                // forever for a worker that has permanently left its accept
+                // loop. The caller gets an error instead of a silent hang.
                 eprintln!("accept error: {error}");
+                counters.worker_errors.fetch_add(1, Ordering::Relaxed);
+                stop.store(true, Ordering::Release);
                 break;
             }
         }
@@ -279,5 +353,23 @@ fn response_for(request: &[u8]) -> &'static [u8] {
         OK
     } else {
         BAD_REQUEST
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn admission_guard_resolves_slot_on_unwind() {
+        let counters = Arc::new(Counters::default());
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let _guard = AdmissionGuard {
+                counters: &counters,
+            };
+            panic!("simulated worker panic");
+        }));
+        assert!(result.is_err());
+        assert_eq!(counters.finished.load(Ordering::Acquire), 1);
     }
 }

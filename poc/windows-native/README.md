@@ -45,7 +45,7 @@ the sysroot with `rustc --print sysroot`, so it does not hard-code a machine
 path. `-Msvc` selects `x86_64-pc-windows-msvc`; run it from a Visual Studio
 Developer PowerShell and install the MSVC Rust target first, or add
 `-MsvcSysroot C:\path\to\rust-std-sysroot`. The MSVC target was tested here with the same
-eleven integration tests.
+non-ignored tests.
 
 ## Run
 
@@ -70,6 +70,26 @@ oversized request (>64 KiB) receives `400 Bad Request`. Fiber output reports com
 reserved stack values separately, plus process working set and peak working set;
 `--stack-bytes 0` reports `default_stack=true` instead of pretending the default stack is
 zero bytes.
+
+### Soak tests
+
+The normal suite contains twelve integration tests plus one unit test for the HTTP
+admission-slot unwind guard. One additional extended soak test is ignored by default. Run
+the bounded and extended tests explicitly (the linker setting is the same one used by
+`build.ps1`):
+
+```powershell
+$target = "x86_64-pc-windows-gnullvm"
+$env:CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER = "$(rustc --print sysroot)\lib\rustlib\x86_64-pc-windows-gnullvm\bin\rust-lld.exe"
+cargo test --target $target --test windows_native bounded_soak_suite -- --nocapture --test-threads=1
+cargo test --target $target --test windows_native extended_soak_suite -- --ignored --nocapture --test-threads=1
+```
+
+The bounded suite runs 10 scheduler lifecycles, 10 fiber batches, 10 HTTP server
+start/stop cycles and 90 concurrent/request-failure connections. The extended suite runs
+20 of each and 180 HTTP requests. Both compare process working set and handle count before
+and after the workload; the extended run has no per-session threshold for elapsed time,
+only the same 64 MiB working-set and 16-handle bounds as the bounded run.
 
 ## Honest limits
 

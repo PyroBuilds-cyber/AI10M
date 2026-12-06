@@ -12,9 +12,9 @@
 //! The Linux/AArch64 sources remain the reference implementation. See
 //! `poc/windows-native/README.md` for the semantic differences.
 
-#![cfg_attr(not(windows), allow(dead_code))]
+#![cfg_attr(not(all(windows, target_arch = "x86_64")), allow(dead_code))]
 
-#[cfg(not(windows))]
+#[cfg(not(all(windows, target_arch = "x86_64")))]
 compile_error!("ai10m-windows targets Windows 10/11 x86_64 only");
 
 pub mod fibers;

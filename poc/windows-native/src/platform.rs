@@ -39,6 +39,7 @@ struct ProcessMemoryCounters {
 #[link(name = "kernel32")]
 unsafe extern "system" {
     fn GetCurrentProcess() -> *mut c_void;
+    fn GetProcessHandleCount(process: *mut c_void, count: *mut u32) -> i32;
     fn K32GetProcessMemoryInfo(
         process: *mut c_void,
         counters: *mut ProcessMemoryCounters,
@@ -50,6 +51,14 @@ unsafe extern "system" {
 pub struct MemorySnapshot {
     pub working_set_bytes: usize,
     pub peak_working_set_bytes: usize,
+}
+
+/// Read the number of open kernel handles in the process. Used by soak tests
+/// to detect a fiber/thread/socket handle leak that working-set `RSS` misses.
+pub fn handle_count() -> Option<u32> {
+    let mut count = 0u32;
+    let ok = unsafe { GetProcessHandleCount(GetCurrentProcess(), &mut count) };
+    (ok != 0).then_some(count)
 }
 
 /// Read the process working set and peak working set. Returns `None` if the

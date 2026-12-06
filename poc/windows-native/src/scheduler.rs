@@ -46,9 +46,17 @@ unsafe extern "system" fn worker_entry(parameter: *mut c_void) -> u32 {
     // Holding it keeps WorkerState alive even if shutdown has to give up on a
     // suspended thread and close its handle.
     let state = unsafe { Arc::from_raw(parameter as *const WorkerState) };
-    state.started.store(true, Ordering::Release);
+    let mut announced = false;
     while !state.stop.load(Ordering::Acquire) {
         state.work.fetch_add(1, Ordering::Relaxed);
+        if !announced {
+            // Announce readiness only after the first unit of work. The
+            // scheduler parks all workers after `started` is observed, so this
+            // guarantees every worker has a nonzero work count before the
+            // first scheduling quantum.
+            state.started.store(true, Ordering::Release);
+            announced = true;
+        }
         std::hint::spin_loop();
     }
     0
@@ -83,10 +91,16 @@ unsafe fn shutdown(states: &[Arc<WorkerState>], handles: &[Handle]) -> Result<()
         }
     }
 
+    // Use one deadline for the whole worker set. Waiting for each handle with
+    // a full five-second timeout could otherwise make shutdown take five
+    // seconds per worker and defeat the bounded-shutdown guarantee.
+    let deadline = Instant::now() + Duration::from_millis(STOP_TIMEOUT_MS as u64);
     for handle in handles {
-        let wait = WaitForSingleObject(*handle, STOP_TIMEOUT_MS);
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        let wait_ms = remaining.as_millis().min(u32::MAX as u128) as u32;
+        let wait = WaitForSingleObject(*handle, wait_ms);
         if wait == WAIT_TIMEOUT && first_error.is_none() {
-            first_error = Some("a worker did not stop within five seconds".into());
+            first_error = Some("a worker did not stop within five seconds total".into());
         } else if wait != WAIT_OBJECT_0 && wait != WAIT_TIMEOUT && first_error.is_none() {
             first_error = Some(format!("WaitForSingleObject returned {wait}"));
         }
