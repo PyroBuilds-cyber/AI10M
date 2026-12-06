@@ -10,12 +10,14 @@
 use crate::platform::TimerResolution;
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 type Handle = *mut c_void;
 const CREATE_SUSPENDED: u32 = 0x0000_0004;
 const WAIT_OBJECT_0: u32 = 0;
-const WAIT_INFINITE: u32 = u32::MAX;
+const WAIT_TIMEOUT: u32 = 258;
+const STOP_TIMEOUT_MS: u32 = 5_000;
 
 #[link(name = "kernel32")]
 unsafe extern "system" {
@@ -40,7 +42,10 @@ struct WorkerState {
 }
 
 unsafe extern "system" fn worker_entry(parameter: *mut c_void) -> u32 {
-    let state = &*(parameter as *const WorkerState);
+    // The raw pointer is a strong Arc reference created before CreateThread.
+    // Holding it keeps WorkerState alive even if shutdown has to give up on a
+    // suspended thread and close its handle.
+    let state = unsafe { Arc::from_raw(parameter as *const WorkerState) };
     state.started.store(true, Ordering::Release);
     while !state.stop.load(Ordering::Acquire) {
         state.work.fetch_add(1, Ordering::Relaxed);
@@ -60,8 +65,10 @@ pub struct SchedulerReport {
 }
 
 /// Stop, resume, wait for and close every created worker. It always attempts
-/// to close every handle, and returns the first failure after doing so.
-unsafe fn shutdown(states: &[Box<WorkerState>], handles: &[Handle]) -> Result<(), String> {
+/// to close every handle, and returns the first failure after doing so. A
+/// worker that fails to resume is bounded by STOP_TIMEOUT_MS; its Arc keeps
+/// the state alive even if the thread remains suspended.
+unsafe fn shutdown(states: &[Arc<WorkerState>], handles: &[Handle]) -> Result<(), String> {
     for state in states {
         state.stop.store(true, Ordering::Release);
     }
@@ -77,12 +84,10 @@ unsafe fn shutdown(states: &[Box<WorkerState>], handles: &[Handle]) -> Result<()
     }
 
     for handle in handles {
-        // Wait until the worker has actually returned before closing its
-        // handle or dropping its state. The hot loop is allocation-free, so a
-        // bounded stop signal is sufficient; a timeout would risk a use-after-
-        // free if the thread were still running.
-        let wait = WaitForSingleObject(*handle, WAIT_INFINITE);
-        if wait != WAIT_OBJECT_0 && first_error.is_none() {
+        let wait = WaitForSingleObject(*handle, STOP_TIMEOUT_MS);
+        if wait == WAIT_TIMEOUT && first_error.is_none() {
+            first_error = Some("a worker did not stop within five seconds".into());
+        } else if wait != WAIT_OBJECT_0 && wait != WAIT_TIMEOUT && first_error.is_none() {
             first_error = Some(format!("WaitForSingleObject returned {wait}"));
         }
         let closed = CloseHandle(*handle);
@@ -100,9 +105,10 @@ unsafe fn shutdown(states: &[Box<WorkerState>], handles: &[Handle]) -> Result<()
     }
 }
 
-fn cleanup(states: &[Box<WorkerState>], handles: &[Handle]) {
-    unsafe {
-        let _ = shutdown(states, handles);
+fn with_cleanup(primary: String, states: &[Arc<WorkerState>], handles: &[Handle]) -> String {
+    match unsafe { shutdown(states, handles) } {
+        Ok(()) => primary,
+        Err(cleanup) => format!("{primary}; cleanup failed: {cleanup}"),
     }
 }
 
@@ -120,16 +126,17 @@ pub fn run(threads: usize, duration_ms: u64, quantum_ms: u64) -> Result<Schedule
 
     let _timer = TimerResolution::new(1);
     let started = Instant::now();
-    let mut states: Vec<Box<WorkerState>> = Vec::with_capacity(threads);
+    let mut states: Vec<Arc<WorkerState>> = Vec::with_capacity(threads);
     let mut handles: Vec<Handle> = Vec::with_capacity(threads);
 
     for id in 0..threads {
-        let state = Box::new(WorkerState {
+        let state = Arc::new(WorkerState {
             work: AtomicU64::new(0),
             started: AtomicBool::new(false),
             stop: AtomicBool::new(false),
         });
-        let parameter = (&*state as *const WorkerState).cast_mut().cast::<c_void>();
+        let worker_ref = Arc::into_raw(Arc::clone(&state));
+        let parameter = worker_ref as *mut c_void;
         let mut thread_id = 0u32;
         let handle = unsafe {
             CreateThread(
@@ -143,8 +150,11 @@ pub fn run(threads: usize, duration_ms: u64, quantum_ms: u64) -> Result<Schedule
         };
         if handle.is_null() {
             let error = std::io::Error::last_os_error();
-            cleanup(&states, &handles);
-            return Err(format!("CreateThread failed for worker {id}: {error}"));
+            unsafe {
+                drop(Arc::from_raw(worker_ref));
+            }
+            let primary = format!("CreateThread failed for worker {id}: {error}");
+            return Err(with_cleanup(primary, &states, &handles));
         }
         states.push(state);
         handles.push(handle);
@@ -153,8 +163,8 @@ pub fn run(threads: usize, duration_ms: u64, quantum_ms: u64) -> Result<Schedule
     for handle in &handles {
         if unsafe { ResumeThread(*handle) } == u32::MAX {
             let error = std::io::Error::last_os_error();
-            cleanup(&states, &handles);
-            return Err(format!("ResumeThread failed: {error}"));
+            let primary = format!("ResumeThread failed: {error}");
+            return Err(with_cleanup(primary, &states, &handles));
         }
     }
 
@@ -164,8 +174,8 @@ pub fn run(threads: usize, duration_ms: u64, quantum_ms: u64) -> Result<Schedule
         .all(|state| state.started.load(Ordering::Acquire))
     {
         if Instant::now() >= startup_deadline {
-            cleanup(&states, &handles);
-            return Err("workers did not start within two seconds".into());
+            let primary = "workers did not start within two seconds".to_string();
+            return Err(with_cleanup(primary, &states, &handles));
         }
         std::thread::sleep(Duration::from_millis(1));
     }
@@ -174,8 +184,8 @@ pub fn run(threads: usize, duration_ms: u64, quantum_ms: u64) -> Result<Schedule
     for handle in &handles {
         if unsafe { SuspendThread(*handle) } == u32::MAX {
             let error = std::io::Error::last_os_error();
-            cleanup(&states, &handles);
-            return Err(format!("SuspendThread failed: {error}"));
+            let primary = format!("SuspendThread failed: {error}");
+            return Err(with_cleanup(primary, &states, &handles));
         }
     }
 
@@ -184,19 +194,19 @@ pub fn run(threads: usize, duration_ms: u64, quantum_ms: u64) -> Result<Schedule
     let mut quanta = 0u64;
     while schedule_started.elapsed() < Duration::from_millis(duration_ms) {
         if unsafe { ResumeThread(handles[current]) } == u32::MAX {
-            cleanup(&states, &handles);
-            return Err(format!(
+            let primary = format!(
                 "ResumeThread failed for worker {current}: {}",
                 std::io::Error::last_os_error()
-            ));
+            );
+            return Err(with_cleanup(primary, &states, &handles));
         }
         std::thread::sleep(Duration::from_millis(quantum_ms));
         if unsafe { SuspendThread(handles[current]) } == u32::MAX {
-            cleanup(&states, &handles);
-            return Err(format!(
+            let primary = format!(
                 "SuspendThread failed for worker {current}: {}",
                 std::io::Error::last_os_error()
-            ));
+            );
+            return Err(with_cleanup(primary, &states, &handles));
         }
         current = (current + 1) % threads;
         quanta += 1;

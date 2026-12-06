@@ -45,7 +45,7 @@ the sysroot with `rustc --print sysroot`, so it does not hard-code a machine
 path. `-Msvc` selects `x86_64-pc-windows-msvc`; run it from a Visual Studio
 Developer PowerShell and install the MSVC Rust target first, or add
 `-MsvcSysroot C:\path\to\rust-std-sysroot`. The MSVC target was tested here with the same
-ten integration tests.
+eleven integration tests.
 
 ## Run
 

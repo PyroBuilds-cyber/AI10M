@@ -272,6 +272,44 @@ fn oversized_request_gets_bad_request() {
 }
 
 #[test]
+fn incomplete_request_gets_bad_request() {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind test listener");
+    let address = listener.local_addr().expect("test address");
+    let stop = Arc::new(AtomicBool::new(false));
+    let config = ServerConfig {
+        bind: address,
+        workers: 1,
+        max_requests: Some(1),
+    };
+    let server = std::thread::spawn(move || serve_listener(listener, config, stop));
+
+    let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(2))
+        .expect("connect to test server");
+    stream
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .expect("read timeout");
+    stream
+        .write_all(b"GET / HTTP/1.1\r\nHost: localhost\r\n")
+        .expect("write incomplete request");
+    stream
+        .shutdown(std::net::Shutdown::Write)
+        .expect("shutdown write side");
+    let mut response = String::new();
+    stream.read_to_string(&mut response).expect("read response");
+    assert!(
+        response.starts_with("HTTP/1.1 400 Bad Request"),
+        "response: {response:?}"
+    );
+
+    let report = server
+        .join()
+        .expect("server thread")
+        .expect("server result");
+    assert_eq!(report.requests, 1);
+    assert_eq!(report.failed_requests, 0);
+}
+
+#[test]
 fn client_reset_resolves_finite_request_budget() {
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind test listener");
     let address = listener.local_addr().expect("test address");
