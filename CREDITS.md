@@ -61,6 +61,18 @@ is attributed separately to the Codebuff team in the repository history.
 No claim is made here about MuroAXO's legal incorporation status, ownership, or
 corporate structure.
 
+## Supporting the project
+
+[`SUPPORT.md`](SUPPORT.md) explains what this Windows implementation currently
+does, how to build and test it, how to report problems, and the two voluntary
+ways to support continued development: joining Freebuff through the project's
+referral link, or a PayPal donation through the repository's QR code.
+
+These are support arrangements, not attribution. They do not change the
+ownership, authorship, review responsibility or upstream lineage recorded
+above, and they do not make Freebuff a sponsor, endorser or maintainer of
+AI10M.
+
 ## Provenance
 
 The repository-level provenance map is [`PROVENANCE.md`](PROVENANCE.md). It
