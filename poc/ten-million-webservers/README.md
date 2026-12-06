@@ -1,4 +1,3 @@
-<!-- [TAG: DOC_DENSE_WEBSERVER] -->
 # Ten millions of webservers
 
 The purpose of this proof of concept is two explore limitation of extremely dense environments with millions of network services. Original idea was to explore `io_uring` as a batching mechanism for better

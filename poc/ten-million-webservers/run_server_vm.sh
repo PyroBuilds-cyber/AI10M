@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# [TAG: SERVER_PROVISION]
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# [TAG: SERVER_BACKEND]
 backend=${1:-dpdk}
 case "$backend" in
     dpdk|tap|tun|af_xdp) ;;

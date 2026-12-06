@@ -1,4 +1,3 @@
-// [TAG: AF_XDP_BACKEND]
 use super::network::{NetworkResult, run};
 use smoltcp::phy::{Device, DeviceCapabilities, Medium, RxToken, TxToken};
 use smoltcp::time::Instant;
@@ -40,7 +39,6 @@ struct Rx<'a>(&'a [u8]);
 struct Tx<'a>(&'a Umem, &'a mut Transmit);
 
 impl PacketDevice {
-    // [TAG: AF_XDP_UMEM]
     fn open(name: &str) -> NetworkResult<Self> {
         let ring = QueueSize::new(RING)?;
         let umem_config = UmemConfig::builder()
@@ -100,7 +98,6 @@ impl PacketDevice {
         })
     }
 
-    // [TAG: AF_XDP_RX]
     fn fetch(&mut self) -> bool {
         if self.head == self.tail {
             // The fill reservation is all-or-nothing. Keep the burst if the kernel
@@ -123,7 +120,6 @@ impl PacketDevice {
     }
 }
 
-// [TAG: AF_XDP_TX]
 impl Transmit {
     fn flush(&mut self) {
         let count = unsafe { self.completion.consume(&mut self.completed) };
@@ -148,7 +144,6 @@ impl Transmit {
     }
 }
 
-// [TAG: AF_XDP_DEVICE]
 impl Device for PacketDevice {
     type RxToken<'a> = Rx<'a>;
     type TxToken<'a> = Tx<'a>;
@@ -200,7 +195,6 @@ impl TxToken for Tx<'_> {
     }
 }
 
-// [TAG: AF_XDP_START]
 pub(super) fn start(ip: Ipv4Addr, listeners: usize) -> NetworkResult<()> {
     let nic = "enp0s2";
     let mac = std::fs::read_to_string(format!("/sys/class/net/{nic}/address"))?;

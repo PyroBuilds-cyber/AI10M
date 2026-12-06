@@ -1,10 +1,8 @@
-// [TAG: TAP_BACKEND]
 use super::network::{NetworkResult, run};
 use smoltcp::phy::{Medium, TunTapInterface};
 use smoltcp::wire::EthernetAddress;
 use std::net::Ipv4Addr;
 
-// [TAG: TAP_START]
 pub(super) fn start(ip: Ipv4Addr, listeners: usize) -> NetworkResult<()> {
     run(
         TunTapInterface::new("smolbench", Medium::Ethernet)?,

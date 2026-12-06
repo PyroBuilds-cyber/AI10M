@@ -1,4 +1,3 @@
-// [TAG: BUILD_DPDK]
 fn main() {
     let source = "src/network_dpdk_custom.c";
     println!("cargo::rerun-if-changed={source}");

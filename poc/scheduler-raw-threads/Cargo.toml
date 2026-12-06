@@ -1,4 +1,3 @@
-# [TAG: CARGO_RAW_SCHEDULER]
 [package]
 name = "scheduler-raw-threads"
 

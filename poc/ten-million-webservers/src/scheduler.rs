@@ -1,4 +1,3 @@
-// [TAG: DENSE_SCHEDULER]
 use super::{GuestIo, SyscallGate, dispatch_syscall, enter_guest, http_guest};
 use smoltcp::iface::{Interface, SocketHandle, SocketSet};
 use smoltcp::phy::{Device, DeviceCapabilities, Medium, RxToken, TxToken};
@@ -19,7 +18,6 @@ const MAX_TIME_WAIT: usize = 65_536;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-// [TAG: WEBSERVER_TASK]
 pub(super) struct Task {
     pc: u64,        // Instruction address to return to
     fd_server: i32, // Server file descriptor
@@ -27,7 +25,6 @@ pub(super) struct Task {
 }
 
 // enter_guest accesses these fields at fixed AArch64 assembly offsets.
-// [TAG: TASK_LAYOUT]
 const _: () = {
     assert!(std::mem::size_of::<Task>() == 16);
     assert!(std::mem::offset_of!(Task, pc) == 0);
@@ -44,7 +41,6 @@ impl Task {
         }
     }
 
-    // [TAG: TASK_RESUME]
     fn resume(&mut self, io: &mut GuestIo<'_>, ip: Option<Ipv4Addr>) -> i32 {
         let address = ip.map(|ip| CString::new(ip.to_string()).unwrap());
         let argv = [
@@ -57,7 +53,6 @@ impl Task {
     }
 }
 
-// [TAG: DENSE_LISTENER]
 pub(super) struct Listener {
     sockets: SocketSet<'static>,
     backlog: u16,
@@ -79,7 +74,6 @@ impl Listener {
     }
 }
 
-// [TAG: DENSE_SOCKET_SET]
 fn new_socket_set() -> SocketSet<'static> {
     let mut sockets = SocketSet::new(Vec::with_capacity(1));
     sockets.add(Socket::new(
@@ -96,7 +90,6 @@ fn listen_on(sockets: &mut SocketSet<'static>, endpoint: IpListenEndpoint) {
 }
 
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
-// [TAG: DENSE_FLOW]
 struct Flow {
     listener: usize,
     remote: Ipv4Addr,
@@ -105,7 +98,6 @@ struct Flow {
 
 // Host lifecycle: waiting for accept, running the guest, then finishing TCP close.
 #[derive(Clone, Copy, PartialEq, Eq)]
-// [TAG: CONNECTION_STAGE]
 enum Stage {
     Pending,
     Queued,
@@ -115,14 +107,12 @@ enum Stage {
     Retained,
 }
 
-// [TAG: DENSE_CONNECTION]
 struct Connection {
     sockets: SocketSet<'static>,
     stage: Stage,
     wake_at: Option<Instant>,
 }
 
-// [TAG: DENSE_WORKER]
 struct Worker {
     tasks: Vec<Task>,
     listeners: Vec<Listener>,
@@ -136,7 +126,6 @@ struct Worker {
 }
 
 impl Worker {
-    // [TAG: DENSE_START]
     fn start(&mut self) {
         for (index, task) in self.tasks.iter_mut().enumerate() {
             let ip = Ipv4Addr::from(self.first + index as u32);
@@ -166,7 +155,6 @@ impl Worker {
         println!("ready listeners={count}");
     }
 
-    // [TAG: PACKET_INGRESS]
     fn incoming(&self, frame: &[u8], medium: Medium) -> Option<(Flow, bool)> {
         let ip = ipv4_packet(frame, medium)?;
         if ip.version() != 4
@@ -192,7 +180,6 @@ impl Worker {
         Some((flow, tcp.syn() && !tcp.ack()))
     }
 
-    // [TAG: DENSE_INGRESS]
     fn ingress<T: TxToken>(
         &mut self,
         now: Instant,
@@ -266,7 +253,6 @@ impl Worker {
         None
     }
 
-    // [TAG: CONNECTION_ADVANCE]
     fn advance(&mut self, flow: Flow, now: Instant, device: &mut impl Device) {
         let Some(connection) = self.connections.get_mut(&flow) else {
             return;
@@ -359,7 +345,6 @@ impl Worker {
         }
     }
 
-    // [TAG: DENSE_DRIVE]
     fn drive(&mut self, flow: Flow, now: Instant, device: &mut impl Device) {
         self.advance(flow, now, device);
         while self.tasks[flow.listener].fd_client == -1 {
@@ -377,7 +362,6 @@ impl Worker {
         }
     }
 
-    // [TAG: DENSE_RUN_LOOP]
     fn run(&mut self, mut device: impl Device) -> ! {
         let capabilities = device.capabilities();
         loop {
@@ -409,7 +393,6 @@ impl Worker {
     }
 }
 
-// [TAG: DENSE_RUN_GUESTS]
 pub(super) fn run_guests(
     ip: Ipv4Addr,
     count: usize,
@@ -431,7 +414,6 @@ pub(super) fn run_guests(
     worker.run(device)
 }
 
-// [TAG: PACKET_IPV4]
 fn ipv4_packet(frame: &[u8], medium: Medium) -> Option<Ipv4Packet<&[u8]>> {
     let bytes = match medium {
         Medium::Ip => frame,
@@ -448,7 +430,6 @@ fn ipv4_packet(frame: &[u8], medium: Medium) -> Option<Ipv4Packet<&[u8]>> {
 
 // Present one routed packet to smoltcp and observe its outgoing ACK.
 // This same adapter also handles egress, with no incoming frame.
-// [TAG: PACKET_ADAPTER]
 struct Packet<'a, T> {
     frame: Option<&'a [u8]>,
     tx: Option<T>,
@@ -463,7 +444,6 @@ struct Tx<'a, T> {
     medium: Medium,
 }
 
-// [TAG: PACKET_EGRESS]
 impl<T: TxToken> Device for Packet<'_, T> {
     type RxToken<'a>
         = Rx<'a>

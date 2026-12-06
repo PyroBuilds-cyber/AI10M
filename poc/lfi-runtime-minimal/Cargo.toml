@@ -1,4 +1,3 @@
-# [TAG: CARGO_LFI]
 [package]
 name = "lfi-runtime-minimal"
 version = "0.1.0"

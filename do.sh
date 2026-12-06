@@ -1,5 +1,4 @@
 #!/bin/bash
-# [TAG: VM_HARNESS]
 set -euo pipefail
 
 vm_ssh() {
@@ -8,12 +7,10 @@ vm_ssh() {
         -o StrictHostKeyChecking=accept-new ubuntu@127.0.0.1 "$@"
 }
 
-# [TAG: VM_COMMAND]
 vm_command() {
     printf '%s\n' "$@" | nc -U bin/monitor.sock
 }
 
-# [TAG: VM_BOOT]
 vm_boot() {
     qemu-system-aarch64 \
         -machine virt \

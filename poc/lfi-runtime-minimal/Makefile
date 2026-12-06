@@ -1,4 +1,3 @@
-# [TAG: LFI_BUILD]
 # Run inside Linux ARM64 with 4 KiB pages. All generated files stay in build/.
 # Ubuntu build tools: make clang lld llvm binutils curl, plus Rust via rustup.
 COUNT ?= 10
@@ -18,7 +17,6 @@ build/aarch64-lfi-tools/bin/lfi-rewrite: | build
 		-o build/lfi-tools.tar.gz
 	tar -xzf build/lfi-tools.tar.gz -C build
 
-# [TAG: LFI_GUEST_BYTES]
 build/guest: main.rs Makefile rust-toolchain.toml $(TOOLS)/lfi-rewrite
 	$(RUSTC) --edition=2021 --target aarch64-unknown-linux-musl \
 		-O -C panic=abort --crate-type=lib --emit=asm --cfg guest \
@@ -36,7 +34,6 @@ build/guest: main.rs Makefile rust-toolchain.toml $(TOOLS)/lfi-rewrite
 build/guest.text: build/guest
 	objcopy -O binary --only-section=.text build/guest build/guest.text
 
-# [TAG: LFI_RUNTIME_BUILD]
 build/runtime: main.rs Cargo.toml Makefile link.ld rust-toolchain.toml build/guest.text
 	CARGO_TARGET_DIR=build/cargo $(CARGO) rustc --release \
 		--target aarch64-unknown-linux-musl -- \

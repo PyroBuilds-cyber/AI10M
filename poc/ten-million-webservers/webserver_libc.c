@@ -1,8 +1,6 @@
-// [TAG: BASELINE_LIBC]
 #include <sys/socket.h>
 #include <unistd.h>
 
-// [TAG: BASELINE_LIBC_MAIN]
 int main(void)
 {
     int server = socket(AF_INET, SOCK_STREAM, 0);

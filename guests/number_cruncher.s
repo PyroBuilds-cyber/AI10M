@@ -1,4 +1,3 @@
-// [TAG: GUEST_CRUNCHER]
 // Pure CPU work - subtract N from N² N times and check for zero
 // Host might corrupt x0 while iterations remain to trigger exit 1.
 // Estimated duration per iteration count:

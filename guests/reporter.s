@@ -1,4 +1,3 @@
-// [TAG: GUEST_REPORTER]
 // Print "Working" forever, like the scheduler's reporter guest.
 .global _start
 _start:

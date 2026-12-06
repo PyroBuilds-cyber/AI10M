@@ -1,4 +1,3 @@
-// [TAG: DPDK_BACKEND]
 use super::network::{NetworkResult, run};
 use smoltcp::phy::{Device, DeviceCapabilities, Medium, RxToken, TxToken};
 use smoltcp::time::Instant;
@@ -7,7 +6,6 @@ use std::marker::PhantomData;
 use std::net::Ipv4Addr;
 use std::{ptr, slice};
 
-// [TAG: DPDK_FFI]
 unsafe extern "C" {
     fn packetio_init(mac: *mut u8);
     fn packetio_rx_view(scratch: *mut u8, size: u32, frame: *mut *const u8) -> u32;
@@ -37,7 +35,6 @@ impl Drop for PacketDevice {
     }
 }
 
-// [TAG: DPDK_DEVICE]
 impl Device for PacketDevice {
     type RxToken<'a> = Rx<'a>;
     type TxToken<'a> = Tx<'a>;
@@ -94,7 +91,6 @@ impl TxToken for Tx<'_> {
     }
 }
 
-// [TAG: DPDK_START]
 pub(super) fn start(ip: Ipv4Addr, listeners: usize) -> NetworkResult<()> {
     let (device, hardware) = PacketDevice::open();
     run(device, hardware.into(), ip, false, listeners)

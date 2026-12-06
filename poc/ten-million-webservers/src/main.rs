@@ -1,6 +1,4 @@
-// [TAG: DENSE_WEBSERVER]
 // AArch64 guest from webserver_raw_syscalls.c, with LFI-style syscall calls.
-// [TAG: WEBSERVER_GUEST_ASM]
 std::arch::global_asm!(
     r#"
 .text
@@ -168,7 +166,6 @@ use std::net::Ipv4Addr;
 const SERVER_FD: isize = 0;
 const CLIENT_FD: isize = 1;
 
-// [TAG: GUEST_IO]
 enum GuestIo<'a> {
     Startup {
         listener: Option<Listener>,
@@ -177,7 +174,6 @@ enum GuestIo<'a> {
     Connection(&'a mut Socket<'static>),
 }
 
-// [TAG: SYSCALL_GATE]
 type SyscallGate =
     unsafe extern "C" fn(usize, usize, usize, usize, usize, usize, usize, *mut c_void) -> isize;
 
@@ -194,7 +190,6 @@ unsafe extern "C" {
 /// # Safety
 /// `io` must point to the exclusive `GuestIo` of the current `enter_guest` call.
 /// Guest pointer arguments must be valid for the requested syscall.
-// [TAG: SYSCALL_DISPATCH]
 unsafe extern "C" fn dispatch_syscall(
     _a0: usize,
     a1: usize,
@@ -219,7 +214,6 @@ unsafe extern "C" fn dispatch_syscall(
     }
 }
 
-// [TAG: SYSCALL_SOCKET]
 fn syscall_socket(io: &mut GuestIo<'_>) -> isize {
     let GuestIo::Startup { listener, .. } = io else {
         unreachable!()
@@ -228,7 +222,6 @@ fn syscall_socket(io: &mut GuestIo<'_>) -> isize {
     SERVER_FD
 }
 
-// [TAG: SYSCALL_BIND]
 fn syscall_bind(io: &mut GuestIo<'_>, ptr: usize) -> isize {
     let GuestIo::Startup { bound, .. } = io else {
         unreachable!()
@@ -240,7 +233,6 @@ fn syscall_bind(io: &mut GuestIo<'_>, ptr: usize) -> isize {
     0
 }
 
-// [TAG: SYSCALL_LISTEN]
 fn syscall_listen(io: &mut GuestIo<'_>, backlog: usize) -> isize {
     let GuestIo::Startup { listener, bound } = io else {
         unreachable!()
@@ -252,7 +244,6 @@ fn syscall_listen(io: &mut GuestIo<'_>, backlog: usize) -> isize {
     0
 }
 
-// [TAG: SYSCALL_ACCEPT]
 fn syscall_accept(io: &mut GuestIo<'_>) -> isize {
     match io {
         GuestIo::Connection(socket)
@@ -264,7 +255,6 @@ fn syscall_accept(io: &mut GuestIo<'_>) -> isize {
     }
 }
 
-// [TAG: SYSCALL_RECVFROM]
 fn syscall_recvfrom(io: &mut GuestIo<'_>, len: usize) -> isize {
     let GuestIo::Connection(socket) = io else {
         unreachable!()
@@ -289,7 +279,6 @@ fn syscall_recvfrom(io: &mut GuestIo<'_>, len: usize) -> isize {
     consumed as isize
 }
 
-// [TAG: SYSCALL_SENDTO]
 fn syscall_sendto(io: &mut GuestIo<'_>, ptr: usize, len: usize) -> isize {
     let GuestIo::Connection(socket) = io else {
         unreachable!()
@@ -300,7 +289,6 @@ fn syscall_sendto(io: &mut GuestIo<'_>, ptr: usize, len: usize) -> isize {
         .map_or(-libc::EPIPE as isize, |n| n as isize)
 }
 
-// [TAG: SYSCALL_CLOSE]
 fn syscall_close(io: &mut GuestIo<'_>) -> isize {
     let GuestIo::Connection(socket) = io else {
         unreachable!()
@@ -309,7 +297,6 @@ fn syscall_close(io: &mut GuestIo<'_>) -> isize {
     0
 }
 
-// [TAG: WEBSERVER_MAIN]
 fn main() {
     let mut args = std::env::args().skip(1);
     let Some((ip, backend)) = args.next().zip(args.next()) else {

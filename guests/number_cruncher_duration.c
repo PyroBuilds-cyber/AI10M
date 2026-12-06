@@ -1,10 +1,8 @@
-// [TAG: GUEST_CRUNCHER_C]
 // Subtract N from N² N times, check for zero, and print elapsed wall time.
 #include <stdint.h>
 #include <stdio.h>
 #include <time.h>
 
-// [TAG: GUEST_CRUNCHER_WORK]
 static int do_cpu_calculations(void) {
     const uint64_t n = 191692582605ULL; // Change this to tune the duration.
     volatile uint64_t result = n * n; // Keep the compiler from removing the work.
@@ -13,7 +11,6 @@ static int do_cpu_calculations(void) {
     return result != 0;
 }
 
-// [TAG: GUEST_CRUNCHER_TIMING]
 int main(void) {
     time_t start = time(NULL);
     int failed = do_cpu_calculations();
