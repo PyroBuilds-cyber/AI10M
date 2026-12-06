@@ -9,25 +9,35 @@ persistent, searchable provenance store; this file is the reviewable index for
 the repository. Memory IDs are linked, not invented. Where no appropriate
 record exists, the gap is named below.
 
+This revision is **map version 5**, a documentation consolidation. It changes
+no evidence. The repeated per-record descriptions, contribution mapping and
+review ledger are merged into one canonical record index in §3; tag coverage is
+merged into the §2 contribution table; the historical-changes table is
+consolidated into §2 as a historical change log, with per-commit detail in the
+commit inventory; path privacy is consolidated into §6. Every record, commit,
+blob, tree, tag, attribution boundary and known limitation is retained, and the
+complete historical tag index remains in Appendix A. The published packaging
+commit remains `7becac463351d3b85269ff86824c5da782a62eee` and is unchanged; this
+consolidation is a new local commit on top of it and has not been pushed.
+
 | Field | Value |
 |---|---|
 | Fork | `PyroBuilds-cyber/AI10M` |
 | Branch | `webscale-intelligence/windows-support` |
 | Upstream | `artemyarulin/AI10M` |
 | Upstream baseline | `ee88d8a2a77b9b43ecd7b16c42a2fdfd3d3ee714` |
-| Branch HEAD before this commit | `49cfde1f57500be1bc68deab3a41d9458fe1efb4` |
-| Map state | Committed on this branch (recover hash via §8) |
-| Map version | 4 |
+| Published fork HEAD | `7becac463351d3b85269ff86824c5da782a62eee` |
+| Map state | Consolidation commit local-only; published head remains `7becac4` |
+| Map version | 5 |
 | Last verified | 2026-12-06 |
 | Map scope | Fork contributions relative to upstream; current branch and relevant history |
 | Root README | Byte-for-byte identical to upstream; not modified by this map |
 
-The map was verified from the actual Git object database, the remote branch,
-GitHub metadata, `CREDITS.md`, and the Agentic Brain records listed below. The
-branch diff before this commit is **16 added files and no modified upstream
-files**. This commit touches four branch-owned files in total — it adds
-`PROVENANCE.md` as the 17th added file and updates three existing documents —
-and it modifies no upstream file or pre-existing history.
+The map was verified from the actual Git object database, the published remote
+branch, GitHub metadata, `CREDITS.md`, and the Agentic Brain records indexed in
+§3. The branch diff before this consolidation is **17 added files and no
+modified upstream files**. This consolidation changes only `PROVENANCE.md`: it
+adds no file, changes no code or tag, and rewrites no history.
 
 ### Authority and relationship to CREDITS
 
@@ -36,8 +46,8 @@ index**. `CREDITS.md` remains a separate attribution statement and source; it is
 not silently rewritten by this map. Where `CREDITS.md` is incomplete or
 ambiguous, the discrepancy is recorded in §6 rather than hidden. `CREDITS.md`
 links to this map and uses the same role boundaries; both documents were
-updated together in this commit, and future changes should keep the
-cross-reference current.
+updated together in `7becac4`, and this consolidation leaves `CREDITS.md` as
+published. Future changes should keep the cross-reference current.
 
 The root `README.md` remains upstream documentation and must not be used as a
 fork credit ledger.
@@ -120,7 +130,7 @@ implementation and are not ported in place.
 - Fork `main` and upstream `main` are the same commit.
 
 **Original authorship:** preserved structurally in Git history, the GitHub
-parent relationship, and the untouched upstream files. `CREDITS.md` now names
+parent relationship, and the untouched upstream files. `CREDITS.md` names
 Artem Yarulin and the parent repository; that naming rests on Git author
 metadata and the GitHub parent link, not on a separate licence statement. See
 [Outstanding Verification](#6-outstanding-verification).
@@ -134,12 +144,12 @@ pre-existing upstream gap, not a fork deletion.
 
 ### No Pyrolift creation claim
 
-The tracked fork tree at HEAD contains no literal `Pyrolift` string; this map
-uses the term only in this negative check. The fork owner account
-`PyroBuilds-cyber` has the GitHub display name `PyroLif Studio` and company
-`PyroLif Expo`, but that is profile metadata, not a statement about original
+Outside this section, no tracked file at HEAD contains the literal `Pyrolift`
+string. This section uses the term only to reject a creation claim. The fork
+owner account `PyroBuilds-cyber` has the GitHub display name `PyroLif Studio`
+and company `PyroLif Expo`, but that is profile metadata, not a statement about original
 authorship. The fork parent is `artemyarulin/AI10M`, the root README is
-unchanged, and §4 separates Artem Yarulin's upstream authorship from the fork
+unchanged, and §5 separates Artem Yarulin's upstream authorship from the fork
 roles. The fork does not imply that PyroLif/Pyrolift Studio created AI10M.
 
 ### Brain records for the baseline
@@ -157,44 +167,56 @@ roles. The fork does not imply that PyroLif/Pyrolift Studio created AI10M.
 | Files added by the branch | 17 |
 | Upstream files modified by the branch | 0 |
 | Current HEAD tree files | 56 |
-| Branch commits relative to upstream | 15 |
+| Branch commits relative to upstream | 16 |
 
-The 15 branch commits include 14 implementation/documentation commits by
+The 16 branch commits include 15 implementation/documentation commits by
 Buffy/Codebuff and one historical research/tagging commit by WebScale
-Intelligence. No upstream commit was rewritten. The full commit inventory is in
-[Commit inventory](#commit-inventory).
+Intelligence. The Codebuff commits are the 13 commits through `49cfde1`, the
+packaging commit `7becac4`, and this consolidation. No upstream commit was rewritten. The
+full commit inventory is in [Commit inventory](#commit-inventory).
 
-### Added files
+### Contribution inventory
 
 All paths below are additions relative to `origin/main`. “Added” is the commit
-that introduced the path; “Later commits” lists material changes and the
-tag-only commit `3e64fe7` where applicable.
+that introduced the path; “Later commits” lists material changes, including the
+tag-only commit `3e64fe7` where applicable. Records are IDs in §3; tags are
+current unless marked historical.
 
-| Added file | Added | Later commits | Contribution | Brain link |
-|---|---|---|---|---|
-| `CREDITS.md` | `92d9601` | this commit | Fork-specific attribution and acknowledgement document kept separate from the root README; records MuroAXO as an independent agentic-tooling organisation, names the upstream author, and records the commit execution identities. | `mem-b7c20f92dd3f43dc`; gap `mem-c8316737c88cfb4d`; decision `mem-d7fe31544dfb854e` |
-| `PROVENANCE.md` | this commit | — | Human-readable repository-level provenance map (this document); links commits, tags, roles and records without changing the upstream README. | `mem-b7c20f92dd3f43dc`; `mem-5464f2248226bea8` |
-| `poc/windows-native/.gitignore` | `350e99f` | — | Keeps the Windows build output out of Git. | `mem-5464f2248226bea8` (inventory) |
-| `poc/windows-native/Cargo.lock` | `350e99f` | — | Dependency-free lockfile for the new crate. | `mem-9ed6a083cedd045f`; inventory `mem-5464f2248226bea8` |
-| `poc/windows-native/Cargo.toml` | `350e99f` | `4254d42`, `3e64fe7` | Package, library, binaries, release profile, unwind requirement. | `mem-9ed6a083cedd045f`; architecture `mem-6bd854899703933e` |
-| `poc/windows-native/README.md` | `350e99f` | `35ee1b6`, `8a6a5ae`, `39ceb26`, `a89a575`, `4254d42`, `3e64fe7`, `49cfde1`, this commit | Windows port scope, build/test/run instructions, soak tests, honest limits; the MSVC sysroot example is now a placeholder rather than a drive-letter path. | `mem-6bd854899703933e`; toolchain `mem-9ed6a083cedd045f`; MSVC `mem-4d2f885324180c1c`; Windows 10 limit `mem-5c46298c08715339`; docs `mem-371642c99d63fd1f` |
-| `poc/windows-native/build.ps1` | `350e99f` | `3e64fe7`, this commit | Build/test entry point with gnullvm/rust-lld default and optional MSVC. | `mem-9ed6a083cedd045f`; MSVC `mem-4d2f885324180c1c`; tag `WINDOWS_BUILD` |
-| `poc/windows-native/rust-toolchain.toml` | `49cfde1` | — | Pins `stable-x86_64-pc-windows-gnullvm` with `clippy` and `rustfmt` for driver/std consistency. | `mem-9ed6a083cedd045f`; map `mem-b7c20f92dd3f43dc` |
-| `poc/windows-native/src/bin/lfi_fibers.rs` | `350e99f` | `35ee1b6`, `3e64fe7` | `lfi-fibers` CLI (`--fibers`, `--rounds`, `--stack-bytes`). | `mem-6bd854899703933e`; inventory `mem-5464f2248226bea8` |
-| `poc/windows-native/src/bin/scheduler_preemptive.rs` | `350e99f` | `35ee1b6`, `3e64fe7` | `scheduler-preemptive` CLI (`--threads`, `--duration-ms`, `--quantum-ms`). | `mem-6bd854899703933e`; inventory `mem-5464f2248226bea8` |
-| `poc/windows-native/src/bin/webserver_winsock.rs` | `350e99f` | `35ee1b6`, `8a6a5ae`, `3e64fe7` | `webserver-winsock` CLI (`--bind`, `--workers`, `--requests`) and run/stop loop. | `mem-6bd854899703933e`; inventory `mem-5464f2248226bea8` |
-| `poc/windows-native/src/fibers.rs` | `350e99f` | `35ee1b6`, `a89a575`, `4254d42`, `c95df41`, `3e64fe7` | Windows fiber runtime, reporting, panic cleanup, test-only panic injection. | `mem-6bd854899703933e`; tag `WINDOWS_FIBER_RUNTIME` |
-| `poc/windows-native/src/lib.rs` | `350e99f` | `35ee1b6`, `a89a575`, `3e64fe7` | Crate module boundaries and target guard. | `mem-6bd854899703933e`; tag `WINDOWS_PORT` |
-| `poc/windows-native/src/platform.rs` | `350e99f` | `35ee1b6`, `a89a575`, `3e64fe7` | Win32 version, memory, handle and timer helpers. | `mem-6bd854899703933e`; tag `WINDOWS_PLATFORM` |
-| `poc/windows-native/src/scheduler.rs` | `350e99f` | `35ee1b6`, `8a6a5ae`, `39ceb26`, `a89a575`, `3e64fe7` | Pre-emptive Windows thread scheduler and bounded shutdown. | `mem-6bd854899703933e`; tag `WINDOWS_SCHEDULER` |
-| `poc/windows-native/src/webserver.rs` | `350e99f` | `35ee1b6`, `8a6a5ae`, `a89a575`, `4254d42`, `3e64fe7` | Winsock HTTP server, admission cap, panic boundary, request deadlines. | `mem-6bd854899703933e`; tag `WINDOWS_WEBSERVER` |
-| `poc/windows-native/tests/windows_native.rs` | `350e99f` | `35ee1b6`, `8a6a5ae`, `39ceb26`, `a89a575`, `4254d42`, `3e64fe7` | 3 unit tests plus 13 active integration tests and 1 ignored extended soak; bounded soak and measurements. | `mem-b91a87a7e67613ba`; tag `WINDOWS_TESTS` |
+| Added file | Added | Later commits | Contribution | Tag | Records |
+|---|---|---|---|---|---|
+| `CREDITS.md` | `92d9601` | `7becac4` | Fork-specific attribution and acknowledgement document kept separate from the root README; records MuroAXO as an independent agentic-tooling organisation, names the upstream author, and records the commit execution identities. | none | `mem-b7c20f92dd3f43dc`; `mem-c8316737c88cfb4d`; `mem-d7fe31544dfb854e`; `mem-371642c99d63fd1f` |
+| `PROVENANCE.md` | `7becac4` | this consolidation | Human-readable repository-level provenance map (this document); links commits, tags, roles and records without changing the upstream README. | none | `mem-b7c20f92dd3f43dc`; `mem-5464f2248226bea8` |
+| `poc/windows-native/.gitignore` | `350e99f` | — | Keeps the Windows build output out of Git (build hygiene). | none | `mem-5464f2248226bea8`; `mem-9ed6a083cedd045f` |
+| `poc/windows-native/Cargo.lock` | `350e99f` | — | Dependency-free lockfile for the new crate (generated lockfile). | none | `mem-9ed6a083cedd045f`; `mem-5464f2248226bea8` |
+| `poc/windows-native/Cargo.toml` | `350e99f` | `4254d42`, `3e64fe7` | Package, library, binaries, release profile, unwind requirement (crate/build metadata). | none | `mem-9ed6a083cedd045f`; `mem-6bd854899703933e`; `mem-c630320262ab0c06` |
+| `poc/windows-native/README.md` | `350e99f` | `35ee1b6`, `8a6a5ae`, `39ceb26`, `a89a575`, `4254d42`, `3e64fe7`, `49cfde1`, `7becac4` | Windows port scope, build/test/run instructions, soak tests, honest limits; the MSVC sysroot example is now a placeholder rather than a drive-letter path. | none | `mem-6bd854899703933e`; `mem-9ed6a083cedd045f`; `mem-4d2f885324180c1c`; `mem-5c46298c08715339`; `mem-371642c99d63fd1f` |
+| `poc/windows-native/build.ps1` | `350e99f` | `3e64fe7`, `7becac4` | Build/test entry point with gnullvm/rust-lld default and optional MSVC. | `WINDOWS_BUILD` | `mem-9ed6a083cedd045f`; `mem-4d2f885324180c1c` |
+| `poc/windows-native/rust-toolchain.toml` | `49cfde1` | — | Pins `stable-x86_64-pc-windows-gnullvm` with `clippy` and `rustfmt` for driver/std consistency (toolchain metadata). | none | `mem-9ed6a083cedd045f`; `mem-b7c20f92dd3f43dc` |
+| `poc/windows-native/src/bin/lfi_fibers.rs` | `350e99f` | `35ee1b6`, `3e64fe7` | `lfi-fibers` CLI (`--fibers`, `--rounds`, `--stack-bytes`); CLI wrapper. | none | `mem-6bd854899703933e`; `mem-5464f2248226bea8`; `mem-0a8f4a6c6738c2d9` |
+| `poc/windows-native/src/bin/scheduler_preemptive.rs` | `350e99f` | `35ee1b6`, `3e64fe7` | `scheduler-preemptive` CLI (`--threads`, `--duration-ms`, `--quantum-ms`); CLI wrapper. | none | `mem-6bd854899703933e`; `mem-5464f2248226bea8`; `mem-0a8f4a6c6738c2d9` |
+| `poc/windows-native/src/bin/webserver_winsock.rs` | `350e99f` | `35ee1b6`, `8a6a5ae`, `3e64fe7` | `webserver-winsock` CLI (`--bind`, `--workers`, `--requests`) and run/stop loop; CLI wrapper. | none | `mem-6bd854899703933e`; `mem-5464f2248226bea8`; `mem-41af59a1fedf291e` |
+| `poc/windows-native/src/fibers.rs` | `350e99f` | `35ee1b6`, `a89a575`, `4254d42`, `c95df41`, `3e64fe7` | Windows fiber runtime, reporting, panic cleanup, test-only panic injection. | `WINDOWS_FIBER_RUNTIME` | `mem-6bd854899703933e`; `mem-c630320262ab0c06`; `mem-88b13ea6c9e4f95f` |
+| `poc/windows-native/src/lib.rs` | `350e99f` | `35ee1b6`, `a89a575`, `3e64fe7` | Crate module boundaries and target guard. | `WINDOWS_PORT` | `mem-6bd854899703933e` |
+| `poc/windows-native/src/platform.rs` | `350e99f` | `35ee1b6`, `a89a575`, `3e64fe7` | Win32 version, memory, handle and timer helpers. | `WINDOWS_PLATFORM` | `mem-6bd854899703933e`; `mem-0a8f4a6c6738c2d9` |
+| `poc/windows-native/src/scheduler.rs` | `350e99f` | `35ee1b6`, `8a6a5ae`, `39ceb26`, `a89a575`, `3e64fe7` | Pre-emptive Windows thread scheduler and bounded shutdown. | `WINDOWS_SCHEDULER` | `mem-6bd854899703933e`; `mem-d0ecbd7881bedbe2`; `mem-c952b38ab8325d57` |
+| `poc/windows-native/src/webserver.rs` | `350e99f` | `35ee1b6`, `8a6a5ae`, `a89a575`, `4254d42`, `3e64fe7` | Winsock HTTP server, admission cap, panic boundary, request deadlines. | `WINDOWS_WEBSERVER` | `mem-6bd854899703933e`; `mem-0a8f4a6c6738c2d9`; `mem-41af59a1fedf291e`; `mem-c630320262ab0c06` |
+| `poc/windows-native/tests/windows_native.rs` | `350e99f` | `35ee1b6`, `8a6a5ae`, `39ceb26`, `a89a575`, `4254d42`, `3e64fe7` | 3 unit tests plus 13 active integration tests and 1 ignored extended soak; bounded soak and measurements. | `WINDOWS_TESTS` | `mem-b91a87a7e67613ba`; `mem-c952b38ab8325d57`; `mem-0ec1d38ac7cad493`; `mem-94c7843f8b73f30d` |
+
+Files without a tag are documentation (root `README.md`, `CREDITS.md`,
+`PROVENANCE.md`, `poc/windows-native/README.md`); build hygiene
+(`poc/windows-native/.gitignore`); a generated lockfile
+(`poc/windows-native/Cargo.lock`); crate/build and toolchain metadata
+(`poc/windows-native/Cargo.toml`, `poc/windows-native/rust-toolchain.toml`);
+or CLI wrappers (the three binaries under `poc/windows-native/src/bin/`). The
+seven current tags cover the runtime, toolchain and test boundaries. No upstream
+file is tagged, and no new tag is warranted.
 
 ### Map artifact
 
-`PROVENANCE.md` is the map itself. It is committed on this branch in the same
-commit as the `CREDITS.md` link and the documentation corrections. A file
-cannot record its own commit hash; §8 gives the command that recovers it.
+`PROVENANCE.md` is the map itself. It was committed on this branch in `7becac4`,
+the same commit as the `CREDITS.md` link and the documentation corrections. This
+consolidation modifies only the map. A file cannot record its own commit hash;
+§8 gives the command that recovers it.
 
 ### Upstream files modified by the branch
 
@@ -239,63 +261,137 @@ All hashes are relative to the upstream baseline `ee88d8a`:
 | `d08da5b739f5285d35ae2a71833f01845b1faada` | Buffy/Codebuff | Removed tags from untouched upstream files; retained 12 tags in Windows files. | `mem-c4d41e1fdd3c7877`; `mem-f6d5a5bd867de16e` |
 | `3e64fe72d768704f968d8571778e22e67c34b9b9` | Buffy/Codebuff | Replaced broad Windows tags with the seven scoped provenance comments. | `mem-c4d41e1fdd3c7877`; `mem-b7c20f92dd3f43dc`; `mem-5464f2248226bea8` |
 | `49cfde1f57500be1bc68deab3a41d9458fe1efb4` | Buffy/Codebuff | Pinned the gnullvm toolchain and added `rust-toolchain.toml`; no new tag. | `mem-9ed6a083cedd045f` |
-| this commit (`docs: publish provenance map and reconcile attribution`) | Buffy/Codebuff | Added this map, the `CREDITS.md` provenance link and execution history, the upstream-author naming, the Windows README path placeholder and the `build.ps1` MSVC tag reference; no upstream file. | `mem-b7c20f92dd3f43dc`; `mem-c8316737c88cfb4d`; `mem-d7fe31544dfb854e`; `mem-371642c99d63fd1f` |
+| `7becac463351d3b85269ff86824c5da782a62eee` | Buffy/Codebuff | Added this map, the `CREDITS.md` provenance link and execution history, the upstream-author naming, the Windows README path placeholder and the `build.ps1` MSVC tag reference; no upstream file. No push occurred at packaging; published to the fork afterwards. | `mem-b7c20f92dd3f43dc`; `mem-c8316737c88cfb4d`; `mem-d7fe31544dfb854e`; `mem-371642c99d63fd1f` |
+| this consolidation (`docs: consolidate provenance map`) | Buffy/Codebuff | Merged the record descriptions, mapping and ledger into the canonical §3 index; merged tag coverage into the §2 contribution table; moved path privacy into §6; kept the complete Appendix A. Documentation only; no code, tag, upstream file or evidence change. Local, not pushed. | `mem-b7c20f92dd3f43dc`; `mem-5464f2248226bea8`; `mem-371642c99d63fd1f` |
 
-A file cannot contain its own commit hash. The hash for this row is the commit
-that adds `PROVENANCE.md`; recover it with
-`git log -1 --format=%H -- PROVENANCE.md`.
+A file cannot contain its own commit hash. The packaging row is the published
+commit `7becac4`; the consolidation row is recoverable with
+`git log -1 --format=%H -- PROVENANCE.md`, which returns the latest commit
+touching this file.
 
-### Memory mapping for contributions
+### Historical changes, corrections and reversals
 
-Existing records are used where their subject matches. New records were created
-where the repository had no appropriate record; their IDs are real Agentic Brain
-IDs, not placeholders.
+The commit inventory records each commit; this table records changes that
+reversed or corrected earlier state, plus milestones whose scope or attribution
+matters, and why. It is not a second commit list.
 
-| Contribution/area | Brain record | Status |
-|---|---|---|
-| Upstream acquisition and baseline | `mem-44425054eb415438` | Replacement created for body privacy redaction; verified |
-| Windows architecture, module split, backends | `mem-6bd854899703933e` | Existing; verified |
-| Build/toolchain: build.ps1, Cargo, rust-toolchain, README build section | `mem-9ed6a083cedd045f` | Existing; verified, with stale MSVC summary noted below |
-| Tests and measurements | `mem-b91a87a7e67613ba` | Existing; verified, with stale 4/4 snapshot noted below |
-| Historical 129-tag pass | `mem-f6d5a5bd867de16e` | Existing; verified count; current refs point to this map, while the historical body retains the research metadata context |
-| Whole-map coordination | `mem-b7c20f92dd3f43dc` | Created for this map |
-| 16-file contribution inventory | `mem-5464f2248226bea8` | Created for this map |
-| Attribution/licensing/open-evidence gaps | `mem-c8316737c88cfb4d` | Created for this map |
-| MuroAXO independent organisation/tooling attribution | `mem-d7fe31544dfb854e` | Created for the 2026-12-06 clarification; coordinated with `mem-c8316737c88cfb4d` |
-| HTTP semantics and process-memory fix (`35ee1b6`) | `mem-0a8f4a6c6738c2d9` | Created for this pass; exact commit record |
-| Failed-request budget/validation (`8a6a5ae`) | `mem-41af59a1fedf291e` | Created for this pass; exact commit record |
-| Scheduler shutdown/request validation (`39ceb26`) | `mem-d0ecbd7881bedbe2` | Created for this pass; exact commit record; related final-state record `mem-6c7a2f7cf150f589` |
-| Lifecycle hardening/bounded soak (`a89a575`) | `mem-c952b38ab8325d57` | Created for this pass; exact commit record; related hardening result `mem-0ec1d38ac7cad493` |
-| Fiber panic test-only (`c95df41`) | `mem-88b13ea6c9e4f95f` | Created for this pass; exact commit record; audit `mem-7451a25c8be19397` |
-| Attribution documentation history (`95c1144`..`92d9601`) | `mem-371642c99d63fd1f` | Created for this pass; exact docs sequence |
-| Tag cleanup (`d08da5b`, `3e64fe7`) | `mem-c4d41e1fdd3c7877` | Created for this pass; exact history |
-| MSVC target with local rust-std (`build.ps1 -MsvcSysroot`) | `mem-4d2f885324180c1c` | Existing; early 4/4 MSVC snapshot, not the current suite |
-| Windows 10 execution limitation | `mem-5c46298c08715339` | Existing; API baseline only, no execution claim |
-| Related pre-existing Windows evidence | `mem-6c7a2f7cf150f589`, `mem-0ec1d38ac7cad493`, `mem-7451a25c8be19397`, `mem-94c7843f8b73f30d` | Existing; linked where the contribution matches |
-| No dedicated record for `.gitignore` or `Cargo.lock`; documentation now has `mem-371642c99d63fd1f` | `mem-5464f2248226bea8`, `mem-9ed6a083cedd045f`, `mem-371642c99d63fd1f` | Aggregate/build/docs records cover these files; no separate atom is warranted for a generated lockfile or ignore rule |
+| Change | Commit(s) | What happened | Why it matters |
+|---|---|---|---|
+| Historical upstream tag pass and cleanup | `985be9c`, `d08da5b`, `3e64fe7` | Added 129 tags across 37 upstream files (commit message says 130), removed every upstream tag, then reduced the 12 Windows tags to seven scoped comments. | It was a research/tagging pass, not an upstream code change. Enforced branch-only tagging; the current tree has no upstream tag. `985be9c` remains a historical residual. |
+| Attribution document history | `95c1144`, `629538e`, `92d9601`, `7becac4` | Added a temporary README credit section, restored the root README byte-for-byte, added `CREDITS.md`, and linked it to this map. | The README section was fork-added content, not upstream attribution, and was later relocated; this keeps fork credits out of upstream documentation and makes the evidence discoverable. |
+| MuroAXO attribution clarification | `7becac4` | Identified MuroAXO as an independent organisation/entity, separate from PyroBuilds-cyber, the Codebuff team and DeepSeek V4.1 Flash; credited the in-house agentic tooling and excluded original AI10M and independent Windows authorship. | Applies the organisational distinction without inventing legal incorporation, ownership or corporate-structure details; no pre-existing history rewritten. |
+| Memory provenance completion | `7becac4` (map); Agentic Brain | Added exact commit records for HTTP, admission, scheduler, lifecycle, test-seam, documentation and tag-cleanup contributions; linked them from the inventory, feature and commit tables in §2. | Closes gaps without assigning unrelated IDs; distinguishes implementation, test, docs and tag records. |
+| Record body privacy replacement | Agentic Brain (no Git commit) | Superseded the baseline and assignment records whose historical bodies described the workspace layout with sanitized replacements (`mem-44425054eb415438`, `mem-9c190cae04b937b1`). | Removes workspace-layout content from live provenance; the predecessors remain addressable history. |
+| Brain ref normalization | Agentic Brain (no Git commit) | Normalized refs on 34 records to repository-relative paths; IDs, titles and bodies unchanged. | Removes workspace prefixes from active provenance without replacing records or rewriting Git history. |
+| Filesystem path privacy correction | `7becac4` | Replaced the drive-letter placeholder in the Windows README and the workspace-level Brain CLI path in this map; verified branch-owned public tags/comments/docs for absolute paths and private identity markers. | Keeps published references project-relative; upstream guest paths remain flagged, not rewritten. |
+| Toolchain selection | `49cfde1` | Added `poc/windows-native/rust-toolchain.toml` pinning `stable-x86_64-pc-windows-gnullvm` with Clippy/rustfmt. | Makes the documented GNU/LLVM Clippy command use the matching driver/std; no new provenance tag. |
+| Tag count correction | `d08da5b` / audit | The historical pass is 129 tags, not the 130 claimed in the commit message. | The corrected count is recorded in `mem-f6d5a5bd867de16e` and §4. |
+| Root README preservation | `629538e`, HEAD | The current root README hash is identical to upstream. | The original README was not overwritten by attribution work. |
 
-The ref-normalization pass changed refs only and did not replace any record:
-all 34 records that still carried workspace-relative refs had only their
-`refs` normalized in place to repository-relative paths. Their IDs, titles,
-bodies and authorship are unchanged. Seven new commit-level records were
-created for uncovered contributions, in addition to the earlier map-governance
-and attribution records. A separate body-redaction step superseded two records
-whose bodies described the workspace layout; the sanitized replacement IDs are
-linked in the baseline and ledger rows. No memory ID was fabricated.
+No pre-existing or published commit was rewritten, amended, or authored
+differently for this map. `7becac4` was finalized before publication; earlier
+drafts exist only as unreferenced local reflog entries. This consolidation is a
+new commit on top of `7becac4`; it does not amend, rebase or rewrite the
+published commit, and it has not been pushed.
+
+### Record assignment and memory hygiene
+
+Existing records are used where their subject matches. New records were
+created only where the repository had no appropriate record; their IDs are real
+Agentic Brain IDs, not placeholders. §3 is the single canonical index: 23
+records are attached to branch evidence and 19 are reviewed but not attached.
 
 The 16-file inventory record `mem-5464f2248226bea8` was created before this map
 was committed and records the pre-map branch diff exactly. This map is the 17th
 added file; the record's refs already point to it.
 
-## 3. Provenance Tags
+Seven commit-level records were created for previously uncovered
+contributions: `mem-0a8f4a6c6738c2d9`, `mem-41af59a1fedf291e`,
+`mem-d0ecbd7881bedbe2`, `mem-c952b38ab8325d57`, `mem-88b13ea6c9e4f95f`,
+`mem-371642c99d63fd1f` and `mem-c4d41e1fdd3c7877`. The map-governance and
+attribution records (`mem-b7c20f92dd3f43dc`, `mem-5464f2248226bea8`,
+`mem-c8316737c88cfb4d`, `mem-d7fe31544dfb854e`) were created separately.
+
+The ref-normalization pass changed refs only and did not replace any record: all
+34 records that still carried workspace-relative refs had only their refs
+normalized in place to repository-relative paths. Their IDs, titles, bodies and
+authorship are unchanged. A separate body-redaction step superseded two records
+whose bodies described the workspace layout: `mem-44425054eb415438` and
+`mem-9c190cae04b937b1` are the sanitized replacements; the predecessors remain
+addressable history and are not live or map-linked. No memory ID was
+fabricated.
+
+## 3. Provenance Record Index
+
+The `webscale-intelligence` project contains **42 live records** at this pass.
+Twenty-three are attached to branch evidence and nineteen were reviewed but are
+not attached. This is the single canonical index: the contribution, feature and
+commit tables in §2 cite IDs only; descriptions, roles and caveats live here.
+IDs recur elsewhere in this map only as citations; this is their single description.
+The IDs are real Agentic Brain IDs. No record is attached merely for count
+coverage, and every attached ID is cited in a relevant file, feature, commit,
+tag or historical row.
+
+### Attached records (23)
+
+| Record | Recorded title/summary | Evidence role and attachment | Caveat |
+|---|---|---|---|
+| `mem-44425054eb415438` | AI10M acquired at `ee88d8a`; six commits, main only, no tags/submodules/licence | Baseline; supports upstream and licence findings in §1. | Existing; verified; sanitized replacement for the body that described the workspace layout. |
+| `mem-6bd854899703933e` | Windows native port architecture: fibers, preemptive thread scheduler, Winsock HTTP; Linux unchanged | Architecture; supports `WINDOWS_PORT`, `WINDOWS_FIBER_RUNTIME`, `WINDOWS_PLATFORM`, `WINDOWS_SCHEDULER`, `WINDOWS_WEBSERVER` and the feature table. | Existing; verified. |
+| `mem-9ed6a083cedd045f` | Windows toolchain resolved with bundled rust-lld; gnullvm + rust-lld builds native Windows | Build/toolchain; supports `WINDOWS_BUILD`, `build.ps1`, `Cargo.toml`, `rust-toolchain.toml` and the README build section. | Existing; verified; summary predates the MSVC check and still says MSVC is “unavailable/untested”; `mem-4d2f885324180c1c` records the later check. |
+| `mem-b91a87a7e67613ba` | Windows port tests and measurements: 4/4 tests, 10k fibers, 5-thread scheduler, HTTP ok | Tests; supports `WINDOWS_TESTS` and the instrumentation row. | Existing; verified; 4/4 is an early snapshot, not the current suite (3 unit, 13 active integration, 1 ignored soak). |
+| `mem-f6d5a5bd867de16e` | Canonical counts corrected: 129 repository tags, 153 total | Historical 129-tag pass; supports §4 and Appendix A. | Existing; verified count; current refs point to this map, while the historical body retains the research metadata context; 24 document tags outside this repository are not corroborated; do not read as the current 7-tag inventory. |
+| `mem-b7c20f92dd3f43dc` | AI10M provenance map established | Map coordination; supports `CREDITS.md`, `PROVENANCE.md`, `rust-toolchain.toml` and `7becac4`. | Created for this map. |
+| `mem-5464f2248226bea8` | AI10M branch contribution inventory: 16 added, 0 upstream modified | 16-file contribution inventory; supports the pre-map diff and the map as the 17th file. | Created for this map; point-in-time record of the pre-map branch diff. |
+| `mem-c8316737c88cfb4d` | AI10M attribution and licensing verification gaps | Open-evidence record; supports the licence, naming, model and ownership gaps in §5 and §6. | Created for this map; an evidence-gap record, not independent proof of the claims. |
+| `mem-d7fe31544dfb854e` | MuroAXO independent organisation attribution | Documentation decision; supports the MuroAXO boundary in §5 and §6. | Created for the 2026-12-06 clarification; coordinated with the gap record; asserts no legal incorporation, ownership or corporate-structure details. |
+| `mem-0a8f4a6c6738c2d9` | Windows HTTP semantics and process memory at `35ee1b6` | Exact commit record; supports HTTP GET/HEAD/400 behavior and process-memory reporting in `platform.rs` and `webserver.rs`. | Created for this pass. |
+| `mem-41af59a1fedf291e` | Windows failed-request budget and validation at `8a6a5ae` | Exact commit record; supports admission and bad-request handling in `webserver.rs` and the Winsock CLI. | Created for this pass. |
+| `mem-d0ecbd7881bedbe2` | Windows scheduler shutdown and request validation at `39ceb26` | Exact commit record; supports bounded cleanup and validation in `scheduler.rs`. | Created for this pass; related final-state record `mem-6c7a2f7cf150f589`. |
+| `mem-c952b38ab8325d57` | Windows lifecycle hardening and bounded soak at `a89a575` | Exact commit record; supports lifecycle tests and bounded soak in `scheduler.rs` and the test suite. | Created for this pass; related hardening result `mem-0ec1d38ac7cad493`. |
+| `mem-88b13ea6c9e4f95f` | Fiber panic injection made test-only at `c95df41` | Exact commit record; supports the test seam in `fibers.rs`. | Created for this pass; related audit `mem-7451a25c8be19397`. |
+| `mem-371642c99d63fd1f` | AI10M attribution documentation history `95c1144`..`92d9601` | Exact documentation sequence; supports `CREDITS.md`, the temporary README credit and its restoration, and `7becac4`. | Created for this pass. |
+| `mem-c4d41e1fdd3c7877` | Provenance tag cleanup `d08da5b` and `3e64fe7` | Exact tag-history record; supports §4 and the historical tag sets. | Created for this pass. |
+| `mem-0ec1d38ac7cad493` | Windows hardening, panic recovery and soak evidence at `4254d42` | Hardening result; supports panic recovery, bounded slow requests and the 16-test/soak evidence. | Existing; verified. |
+| `mem-4d2f885324180c1c` | MSVC target verified with local rust-std | MSVC evidence; supports `build.ps1 -MsvcSysroot` and the README MSVC section. | Existing; early 4/4 MSVC snapshot, not the current suite. |
+| `mem-5c46298c08715339` | Windows 10 execution unavailable; API baseline only | Limitation; supports the README/tests Windows 10 boundary. | Existing; API baseline only, no execution claim. |
+| `mem-94c7843f8b73f30d` | Audit 1 Windows defects fixed and regression-tested | Audit evidence; supports early HTTP/scheduler fixes and the 8-test pass. | Existing; early snapshot. |
+| `mem-c630320262ab0c06` | Panic strategy: unwind with explicit fiber and HTTP worker boundaries | Design record; supports panic boundaries in `fibers.rs`, `webserver.rs` and `Cargo.toml`. | Existing; verified. |
+| `mem-6c7a2f7cf150f589` | Final Windows port state `39ceb26` | Final-state evidence; supports the scheduler row and later state check. | Existing; verified. |
+| `mem-7451a25c8be19397` | Final independent audit: Windows stage merge readiness and residual limits | Audit evidence; supports the test seam and final audit reference. | Existing; no known P0 defect. |
+
+### Reviewed records not attached (19)
+
+These records were reviewed and are not attached to branch contribution entries
+because they document upstream research, the WebScale assignment, tag-method
+investigation, or environment limits rather than a change in the branch diff.
+They are grouped by scope so the review remains auditable and silence is not
+mistaken for absence.
+
+| Records reviewed, not attached | Scope | Why not attached |
+|---|---|---|
+| `mem-9c190cae04b937b1` (assignment contract; sanitized replacement for the workspace-layout body), `mem-7539a2ba55ba58a1` (assignment complete), `mem-96b6c2adfbd9f58b` (final documentation and report complete), `mem-ff7167fe4e855cbd` (tag railway inspected), `mem-171048ff0c4d090a` (Brain-first sequence deviation) | WebScale assignment, research documentation and tag-method history | Temporary research assignment and workflow/tag-tooling history, not a branch code/doc contribution. |
+| `mem-10fb4d2ec5815b7e` (Iteration 0001 snapshot verified), `mem-3867ba2e6753b096` (audit corrections and Iteration 0002 complete), `mem-5dc8f1783f0bffaa` (Iteration 0003 audit revisions verified), `mem-dcf18e7d390ba61e` (Iteration 0004 reference correction verified) | WebScale iteration verification | Research-iteration evidence outside the branch diff; no code or repository contribution to attach. |
+| `mem-946f122ebbd8896e` (host cannot build AI10M PoCs), `mem-ca786d9f6b50ccf0` (build reproduction blocked by x86_64 host) | Initial host/build limitations | Historical research-environment limits; not evidence of the branch's native Windows build. |
+| `mem-48eb82fc022b9027` (architecture and analysis documentation set), `mem-54763b40c361f2da` (runtime initialisation and execution lifecycle), `mem-b512c6182ec503c1` (isolation not demonstrated for untrusted guests), `mem-00eec4367ea8c272` (benchmarks author-reported; no raw data in repo), `mem-8ca900004d39dd87` (dense memory: 16-byte task plus 64+64-byte buffers), `mem-1a470e26aa4e301c` (raw scheduler: 2 ms SIGALRM pre-emption), `mem-adbb7652604e122e` (dense server: any-IP listeners, smoltcp, four backends), `mem-9352448f65dd8c84` (LFI execution model verified from source) | Upstream architecture and benchmark analysis | Describes the inherited Linux/AArch64 implementation; baseline context, not a fork contribution. |
+
+### Coverage check
+
+**Attached 23 + reviewed-not-attached 19 = 42 live records.** All 42 resolve in
+the `webscale-intelligence` project; there are no live IDs outside this set and
+no documentary ID that fails to resolve. The five deleted records in the
+project are not live and are not map-linked. No record is attached merely for
+count coverage.
+
+## 4. Provenance Tags
 
 ### Tag inventory (current and historical)
 
-The repository has **12 scoped Windows tag identifiers** across 12 files: 7
-current and 5 historical. The seven current markers are on line 1 with the
-provenance comment on lines 2–3 (lines 2–4 where a second record is cited).
-The five historical markers were on line 1 and
-were removed by `3e64fe7`. No current tag exists in an upstream path.
+The repository has **12 Windows tag identifiers** across 12 files: 7 current
+scoped markers and 5 historical generic markers. The seven current markers are
+on line 1 with the provenance comment on lines 2–3 (lines 2–4 where a second
+record is cited). The five historical markers were on line 1 and were removed
+by `3e64fe7`. No current tag exists in an upstream path.
 
 | Tag | File and precise location | Contribution identified | Memory ID | Status |
 |---|---|---|---|---|
@@ -304,7 +400,7 @@ were removed by `3e64fe7`. No current tag exists in an upstream path.
 | `WINDOWS_LFI_BIN` | `poc/windows-native/src/bin/lfi_fibers.rs:1` | Generic binary tag | none recorded | Historical; removed by `3e64fe7` |
 | `WINDOWS_SCHEDULER_BIN` | `poc/windows-native/src/bin/scheduler_preemptive.rs:1` | Generic binary tag | none recorded | Historical; removed by `3e64fe7` |
 | `WINDOWS_WEBSERVER_BIN` | `poc/windows-native/src/bin/webserver_winsock.rs:1` | Generic binary tag | none recorded | Historical; removed by `3e64fe7` |
-| `WINDOWS_BUILD` | `poc/windows-native/build.ps1:1-4` | Branch-introduced build/toolchain path and linker handling | `mem-9ed6a083cedd045f`; `mem-4d2f885324180c1c` | Current; tag comment updated in this commit |
+| `WINDOWS_BUILD` | `poc/windows-native/build.ps1:1-4` | Branch-introduced build/toolchain path and linker handling | `mem-9ed6a083cedd045f`; `mem-4d2f885324180c1c` | Current; tag comment updated in `7becac4` |
 | `WINDOWS_FIBER_RUNTIME` | `poc/windows-native/src/fibers.rs:1-3` | Windows fiber backend, panic cleanup and reporting | `mem-6bd854899703933e` | Current |
 | `WINDOWS_PORT` | `poc/windows-native/src/lib.rs:1-3` | Crate boundary for the native Windows port | `mem-6bd854899703933e` | Current |
 | `WINDOWS_PLATFORM` | `poc/windows-native/src/platform.rs:1-3` | Win32 version/memory/handle/timer evidence layer | `mem-6bd854899703933e` | Current |
@@ -325,66 +421,18 @@ or an AI model authored the code.
 | `d08da5b` | 12 tags across 12 Windows files after removing the 129 upstream tags | Historical; superseded by `3e64fe7` |
 | `3e64fe7` | 7 scoped tags in 7 branch-added Windows files; generic tags removed from `Cargo.toml`, `README.md` and three binaries | Current baseline for the tag set |
 | `49cfde1` | 7 tags unchanged; toolchain file added without a tag | Current |
-| this commit | 7 tags unchanged; no new tag | Current |
+| `7becac4` | 7 tags unchanged; packaging commit | Current; published |
+| this consolidation | 7 tags unchanged; no new tag | Current; local |
 
 The historical tag pass is recorded in `mem-f6d5a5bd867de16e` (“129 repository
 tags + 24 document tags = 153 total”). The 129 repository tags are corroborated
 here by `git grep`; the 24 document tags are outside this repository and are
 not corroborated by it. At `985be9c`, 129 tags covered 37 upstream files.
-`350e99f` added 12
-generic Windows tags, so that combined tree had 141 tags across 49 files.
-`d08da5b` removed the 129 upstream tags and retained the 12 Windows tags above;
-`3e64fe7` reduced those 12 to the current seven. The final tree has no upstream
-tag. If a provenance requirement applies to all history, `985be9c` remains a
-historical residual even though the current tree is clean.
-
-### Memory record descriptions
-
-| Memory ID | Recorded title/summary | Relevance and caveat |
-|---|---|---|
-| `mem-44425054eb415438` | AI10M acquired at `ee88d8a`; six commits, main only, no tags/submodules/licence | Baseline evidence; supports upstream/licence findings |
-| `mem-6bd854899703933e` | Windows native port architecture: fibers, preemptive thread scheduler, Winsock HTTP; Linux unchanged | Matches `WINDOWS_PORT`, `WINDOWS_FIBER_RUNTIME`, `WINDOWS_PLATFORM`, `WINDOWS_SCHEDULER`, `WINDOWS_WEBSERVER` |
-| `mem-9ed6a083cedd045f` | Windows toolchain resolved with bundled rust-lld; gnullvm + rust-lld builds native Windows | Matches `WINDOWS_BUILD`; its summary predates the MSVC check and still says MSVC is “unavailable/untested” |
-| `mem-b91a87a7e67613ba` | Windows port tests and measurements: 4/4 tests, 10k fibers, 5-thread scheduler, HTTP ok | Matches `WINDOWS_TESTS`; 4/4 is an early snapshot, not the current suite (3 unit, 13 active integration, 1 ignored soak) |
-| `mem-f6d5a5bd867de16e` | 129 repository tags + 24 document tags = 153 total; count corrected | Historical tag count; do not read it as the current 7-tag inventory |
-| `mem-b7c20f92dd3f43dc` | AI10M provenance map established | This map’s coordination record |
-| `mem-5464f2248226bea8` | AI10M branch contribution inventory: 16 added, 0 upstream modified | Point-in-time record of the pre-map branch diff; this commit adds `PROVENANCE.md` as the 17th file and is not counted there |
-| `mem-c8316737c88cfb4d` | Attribution and licensing verification gaps | Open-evidence record |
-| `mem-d7fe31544dfb854e` | MuroAXO independent organisation attribution | Documentation decision for this clarification; no legal or ownership details asserted |
-| `mem-0a8f4a6c6738c2d9` | Windows HTTP semantics and process memory at `35ee1b6` | Exact commit record; HEAD/GET/400 and memory reporting |
-| `mem-41af59a1fedf291e` | Windows failed-request budget at `8a6a5ae` | Exact commit record; admission and bad-request handling |
-| `mem-d0ecbd7881bedbe2` | Windows scheduler shutdown at `39ceb26` | Exact commit record; bounded cleanup and validation |
-| `mem-c952b38ab8325d57` | Windows lifecycle and bounded soak at `a89a575` | Exact commit record; lifecycle tests and soak |
-| `mem-88b13ea6c9e4f95f` | Fiber panic injection test-only at `c95df41` | Exact commit record; test seam confined to tests |
-| `mem-371642c99d63fd1f` | Attribution documentation history `95c1144`..`92d9601` | Exact docs sequence; root README restored |
-| `mem-c4d41e1fdd3c7877` | Provenance tag cleanup `d08da5b`/`3e64fe7` | Exact tag-history record |
-| `mem-0ec1d38ac7cad493` | Windows hardening at `4254d42` | Existing result; 16-test/soak evidence |
-| `mem-4d2f885324180c1c` | MSVC target verified with local rust-std | Existing evidence for `build.ps1 -MsvcSysroot`; early 4/4 snapshot, not the current suite |
-| `mem-5c46298c08715339` | Windows 10 execution unavailable; API baseline only | Existing limitation evidence for README/tests; no Windows 10 execution claim |
-| `mem-94c7843f8b73f30d` | Audit 1 defects fixed and regression-tested | Existing evidence for early HTTP/scheduler fixes and 8-test pass |
-| `mem-c630320262ab0c06` | Panic strategy: unwind with explicit boundaries | Existing design record for fiber/HTTP panic boundaries |
-| `mem-6c7a2f7cf150f589` | Final Windows port state at `39ceb26` | Existing result; later state check |
-| `mem-7451a25c8be19397` | Final independent audit at `c95df41` | Existing audit; no known P0 defect |
-
-### Record review ledger
-
-The `webscale-intelligence` project contains **42 live records** at this pass.
-Twenty-three are attached above. The other nineteen were reviewed and are not
-attached to branch contribution entries because they document upstream
-research, the WebScale assignment, tag-method investigation, or environment
-limits rather than a change in the pre-map 16-file branch diff. They are listed so the
-review is auditable and so silence is not mistaken for absence.
-
-| Records reviewed, not attached | Scope | Why not attached |
-|---|---|---|
-| `mem-9c190cae04b937b1`, `mem-7539a2ba55ba58a1`, `mem-96b6c2adfbd9f58b`, `mem-ff7167fe4e855cbd`, `mem-171048ff0c4d090a` | WebScale assignment, research documentation and tag-method history | Describes the temporary research assignment and tag railway, not a branch code/doc contribution |
-| `mem-10fb4d2ec5815b7e`, `mem-3867ba2e6753b096`, `mem-5dc8f1783f0bffaa`, `mem-dcf18e7d390ba61e` | WebScale iteration verification | Research-iteration evidence outside the branch diff; no code or repository contribution to attach |
-| `mem-946f122ebbd8896e`, `mem-ca786d9f6b50ccf0` | Initial host/build limitations | Historical research-environment limits; not evidence of the branch’s native Windows build |
-| `mem-48eb82fc022b9027`, `mem-54763b40c361f2da`, `mem-b512c6182ec503c1`, `mem-00eec4367ea8c272`, `mem-8ca900004d39dd87`, `mem-1a470e26aa4e301c`, `mem-adbb7652604e122e`, `mem-9352448f65dd8c84` | Upstream architecture and benchmark analysis | Describes the inherited Linux/AArch64 implementation; it is baseline context, not a fork contribution |
-
-**Attached 23 + reviewed-not-attached 19 = 42 live records.** No record is
-attached merely for count coverage; every attached ID is cited in a relevant
-file, feature, tag or historical row above.
+`350e99f` added 12 generic Windows tags, so that combined tree had 141 tags
+across 49 files. `d08da5b` removed the 129 upstream tags and retained the 12
+Windows tags above; `3e64fe7` reduced those 12 to the current seven. The final
+tree has no upstream tag. If a provenance requirement applies to all history,
+`985be9c` remains a historical residual even though the current tree is clean.
 
 ### Tag policy
 
@@ -394,37 +442,14 @@ Tag comments must cite an existing Brain record and say “informed by,” never
 “authored by.” A commit that changes only a tag comment is not a new feature
 contribution.
 
-### Tag coverage and untagged branch files
+### No additional tags
 
-The seven current tags cover the core runtime, toolchain and test boundaries.
-The remaining branch-added files are metadata, documentation or CLI wrappers and
-are linked through the records below rather than receiving duplicate generic
-tags. No upstream file is tagged.
+**Files requiring a new source tag: none.** The seven current tags already
+identify the meaningful runtime, toolchain and test boundaries; adding tags to
+generated or wrapper files would duplicate records and weaken the current
+policy. No upstream file is tagged.
 
-| Branch-added file | Current tag | Memory link / reason no tag |
-|---|---|---|
-| `poc/windows-native/build.ps1` | `WINDOWS_BUILD` | `mem-9ed6a083cedd045f`; `mem-4d2f885324180c1c` |
-| `poc/windows-native/src/fibers.rs` | `WINDOWS_FIBER_RUNTIME` | `mem-6bd854899703933e`; `mem-88b13ea6c9e4f95f` |
-| `poc/windows-native/src/lib.rs` | `WINDOWS_PORT` | `mem-6bd854899703933e` |
-| `poc/windows-native/src/platform.rs` | `WINDOWS_PLATFORM` | `mem-6bd854899703933e`; `mem-0a8f4a6c6738c2d9` |
-| `poc/windows-native/src/scheduler.rs` | `WINDOWS_SCHEDULER` | `mem-6bd854899703933e`; `mem-d0ecbd7881bedbe2` |
-| `poc/windows-native/src/webserver.rs` | `WINDOWS_WEBSERVER` | `mem-6bd854899703933e`; `mem-41af59a1fedf291e` |
-| `poc/windows-native/tests/windows_native.rs` | `WINDOWS_TESTS` | `mem-b91a87a7e67613ba`; `mem-94c7843f8b73f30d` |
-| `CREDITS.md` | none—documentation | `mem-b7c20f92dd3f43dc`; `mem-c8316737c88cfb4d`; `mem-d7fe31544dfb854e`; `mem-371642c99d63fd1f` |
-| `poc/windows-native/.gitignore` | none—build hygiene | `mem-5464f2248226bea8`; `mem-9ed6a083cedd045f` |
-| `poc/windows-native/Cargo.lock` | none—generated lockfile | `mem-9ed6a083cedd045f`; `mem-5464f2248226bea8` |
-| `poc/windows-native/Cargo.toml` | none—crate/build metadata | `mem-9ed6a083cedd045f`; `mem-c630320262ab0c06` |
-| `poc/windows-native/README.md` | none—documentation | `mem-6bd854899703933e`; `mem-9ed6a083cedd045f`; `mem-4d2f885324180c1c`; `mem-5c46298c08715339`; `mem-371642c99d63fd1f` |
-| `poc/windows-native/rust-toolchain.toml` | none—toolchain metadata | `mem-9ed6a083cedd045f` |
-| `poc/windows-native/src/bin/lfi_fibers.rs` | none—CLI wrapper | `mem-6bd854899703933e`; `mem-0a8f4a6c6738c2d9` |
-| `poc/windows-native/src/bin/scheduler_preemptive.rs` | none—CLI wrapper | `mem-6bd854899703933e`; `mem-0a8f4a6c6738c2d9` |
-| `poc/windows-native/src/bin/webserver_winsock.rs` | none—CLI wrapper | `mem-6bd854899703933e`; `mem-41af59a1fedf291e` |
-
-**Files requiring a new source tag: none.** The existing seven tags already
-identify the meaningful runtime and test boundaries; adding tags to generated
-or wrapper files would duplicate records and weaken the current policy.
-
-## 4. AI and Tooling Attribution
+## 5. AI and Tooling Attribution
 
 This section separates ownership, implementation execution, model assistance,
 tooling, memory, and upstream authorship. It does not treat any one role as a
@@ -434,11 +459,11 @@ substitute for another.
 |---|---|---|
 | Upstream author/maintainer | **Artem Yarulin** (`artemyarulin`) | Six upstream commits and GitHub parent link; original README is unchanged. Not a fork contributor. |
 | Fork ownership, direction, oversight | **PyroBuilds-cyber** | GitHub fork owner. This role is ownership/direction/review, not evidence of direct commit authorship; no branch commit is authored by this account. |
-| Implementation work reflected in Git metadata | **Codebuff team** | 14 branch commits authored by `Buffy <noreply@codebuff.com>` with Codebuff co-author trailers: 13 through `49cfde1` plus this documentation commit. This is the actual commit execution identity visible in Git. |
+| Implementation work reflected in Git metadata | **Codebuff team** | 15 branch commits authored by `Buffy <noreply@codebuff.com>` with Codebuff co-author lines: the 13 commits through `49cfde1`, the packaging commit `7becac4`, and this consolidation. This is the actual commit execution identity visible in Git. |
 | Model attribution (project-stated) | **DeepSeek V4.1 Flash** | Stated in `CREDITS.md` as the AI-assisted engineering model and in the project attribution. Repository metadata does not independently name the model; this row records the project's stated attribution, not an independently verified fact. See `mem-c8316737c88cfb4d`. |
 | Independent agentic tooling organisation | **MuroAXO** | Stated in `CREDITS.md` as an independent organisation/entity, separate from PyroBuilds-cyber, the Codebuff team, and DeepSeek V4.1 Flash, that developed the in-house agentic tooling used during the workflow. MuroAXO is not credited with the original AI10M project or independent authorship of the Windows implementation. No repository evidence maps MuroAXO's tooling to Agentic Brain, Codebuff or the seven tags; see the gap record. The documentation decision is recorded in `mem-d7fe31544dfb854e`. |
-| Persistent memory and provenance | **Agentic Brain** | The `webscale-intelligence` project holds 42 live records for this work; 23 are attached in this map, and 19 are reviewed research/assignment/environment records not tied to a branch contribution. It supplied the memory references used by the tags and this map. |
-| Historical research/tagging identity | **WebScale Intelligence** | Author of `985be9c`, the 129-tag research pass; not the upstream author. `CREDITS.md` now records this historical execution identity without crediting it with ownership. |
+| Persistent memory and provenance | **Agentic Brain** | The `webscale-intelligence` project holds 42 live records for this work; 23 are attached in §3, and 19 are reviewed research/assignment/environment records not tied to a branch contribution. It supplied the memory references used by the tags and this map. |
+| Historical research/tagging identity | **WebScale Intelligence** | Author of `985be9c`, the 129-tag research pass; not the upstream author. `CREDITS.md` records this historical execution identity without crediting it with ownership. |
 
 ### What must not be conflated
 
@@ -462,57 +487,29 @@ substitute for another.
 The root README remains upstream documentation. Fork-specific role attribution
 is in `CREDITS.md`, this map, Git metadata, and the Brain records.
 
-## 5. Historical Changes
-
-| Change | Commit(s) | What happened | Why it matters |
-|---|---|---|---|
-| Historical upstream tag pass | `985be9c` (WebScale Intelligence) | Added 129 tag comments across 37 files, including untouched upstream files; commit message says 130. | It was a research/tagging pass, not an upstream code change. It is historical, not current provenance. |
-| Upstream tag cleanup | `d08da5b` | Removed tags from untouched upstream files; retained 12 tags in the Windows files. | Enforced the rule that only branch-introduced code is tagged. |
-| Scoped Brain provenance | `3e64fe7` | Reduced the tag set to seven and replaced generic tags on `Cargo.toml`, `README.md` and binaries with explicit provenance comments on the architecture/toolchain/test components. | Current seven-tag inventory. No upstream file is tagged. |
-| Temporary README credits | `95c1144` | Added a fork credits section to the root README. | This was fork-added content, not upstream attribution; it was later relocated. |
-| README restoration | `629538e` | Removed the temporary section and restored the root README byte-for-byte to upstream. | Preserves upstream documentation and original project presentation. |
-| Separate credits document | `92d9601` | Added `CREDITS.md` with PyroBuilds-cyber, DeepSeek V4.1 Flash and MuroAXO. | Keeps fork attribution separate from the README. |
-| Credits provenance link | this commit | Added a short `CREDITS.md` link to `PROVENANCE.md`, completing the public cross-reference without putting fork credits in the upstream README. | Makes the role/commit/memory evidence discoverable from the credits document. |
-| MuroAXO attribution clarification | this commit | Updated `CREDITS.md` and this map to identify MuroAXO as an independent organisation/entity, separate from PyroBuilds-cyber, the Codebuff team and DeepSeek V4.1 Flash; credits MuroAXO for the in-house agentic tooling and explicitly excludes original AI10M and independent Windows authorship. | Applies the organisational distinction without inventing legal incorporation, ownership or corporate-structure details; no pre-existing history rewritten. |
-| Memory provenance completion | this commit (map); Agentic Brain (records) | Added exact commit records for HTTP, admission, scheduler, lifecycle, test-seam, documentation and tag-cleanup contributions; attached them in the inventory, feature and commit tables. | Closes gaps without assigning unrelated IDs; distinguishes implementation, test, docs and tag records. |
-| Record body privacy replacement | Agentic Brain (no Git commit) | Superseded the baseline and assignment records whose historical bodies described the workspace layout with sanitized replacements; linked the replacements above. | Removes workspace-layout content from live provenance while retaining the predecessors as addressable history. |
-| Brain ref normalization | Agentic Brain (no Git commit) | Normalized refs on 34 records to repository-relative paths; IDs, titles and bodies unchanged. | Removes workspace prefixes from active provenance without replacing records or rewriting Git history. |
-| Filesystem path privacy correction | this commit | Replaced the drive-letter placeholder in the Windows README and the workspace-level Brain CLI path in this map; verified branch-owned public tags/comments/docs for absolute paths and private identity markers. | Keeps published references project-relative; upstream guest paths remain flagged, not rewritten. |
-| Toolchain selection | `49cfde1` | Added `poc/windows-native/rust-toolchain.toml` pinning `stable-x86_64-pc-windows-gnullvm` with Clippy/rustfmt. | Makes the documented GNU/LLVM Clippy command use the matching driver/std; no new provenance tag. |
-| Tag count correction | `d08da5b` / audit | The historical pass is 129 tags, not the 130 claimed in the commit message. | The corrected count is recorded in `mem-f6d5a5bd867de16e` and this map. |
-| Root README preservation | `629538e`, HEAD | The current root README hash is identical to upstream. | The original README was not overwritten by attribution work. |
-| Final packaging | this commit | Staged and committed only the four branch-owned documentation/provenance files; verified no upstream path, ignored artifact or unrelated file, and no push and no pre-existing history rewritten. | Records the exact scope of the published provenance commit. |
-
-No pre-existing or published commit was rewritten, amended, or authored
-differently for this map. This packaging commit was finalized before
-publication; earlier drafts exist only as unreferenced local reflog entries. It
-adds the map and three documentation corrections, and does not modify an
-upstream file, include an ignored build artifact, or rewrite pre-existing
-history.
-
 ## 6. Outstanding Verification
 
 These are known gaps, not silently corrected claims. Each has a linked Brain
-record where applicable. Items 2, 3 and 6 are now recorded in `CREDITS.md`;
-their residual evidence limits are stated here.
+record where applicable. Items 2, 3 and 6 are recorded in `CREDITS.md`; their
+residual evidence limits are stated here.
 
 1. **Original licence/copyright:** No `LICENSE`, `LICENCE`, `COPYING`,
    `COPYRIGHT`, `NOTICE`, `AUTHORS`, or `CONTRIBUTORS` exists upstream or at
    HEAD. GitHub reports `license: null`; `poc/windows-native/Cargo.toml` says
    `NOASSERTION`. No original notice was removed, but licensing preservation
    cannot be positively verified. See `mem-c8316737c88cfb4d`.
-2. **Original maintainer naming:** `CREDITS.md` now names **Artem Yarulin**
-   and the parent repository `artemyarulin/AI10M`. That naming rests on Git
-   author metadata and the GitHub parent link; no upstream file states an
-   explicit copyright or maintainer notice. See `mem-c8316737c88cfb4d`.
-3. **Human/implementation distinction:** All 15 branch commits relative to
+2. **Original maintainer naming:** `CREDITS.md` names **Artem Yarulin** and the
+   parent repository `artemyarulin/AI10M`. That naming rests on Git author
+   metadata and the GitHub parent link; no upstream file states an explicit
+   copyright or maintainer notice. See `mem-c8316737c88cfb4d`.
+3. **Human/implementation distinction:** All 16 branch commits relative to
    upstream except the historical tag pass are authored by
-   `Buffy <noreply@codebuff.com>` with Codebuff co-author trailers; no branch
+   `Buffy <noreply@codebuff.com>` with Codebuff co-author lines; no branch
    commit is authored by PyroBuilds-cyber. `CREDITS.md` describes
    PyroBuilds-cyber as the owner responsible for direction, review and release,
    and records the commit identities separately in its “Repository history and
    execution” section. Ownership/direction/review is not the same as commit
-   authorship; §4 states the distinction. See `mem-c8316737c88cfb4d`.
+   authorship; §5 states the distinction. See `mem-c8316737c88cfb4d`.
 4. **Model attribution (project-stated):** The model name **DeepSeek V4.1
    Flash** appears in `CREDITS.md` and the project attribution, but no
    repository file or Agentic Brain record independently identifies the model
@@ -523,15 +520,16 @@ their residual evidence limits are stated here.
    MuroAXO as an independent organisation/entity that developed the in-house
    agentic tooling, separate from PyroBuilds-cyber, the Codebuff team and
    DeepSeek V4.1 Flash. The repository does not independently map MuroAXO's
-   tooling to Agentic Brain, Codebuff or the seven tags, and it contains no evidence of
-   legal incorporation, ownership or corporate structure. This map records the
-   stated independent organisational role and tooling credit without inferring
-   those details. The formal documentation decision is `mem-d7fe31544dfb854e`;
-   the broader open-evidence record remains `mem-c8316737c88cfb4d`.
-6. **Execution identities in CREDITS:** `CREDITS.md` now records the
-   Codebuff/Buffy commit identity and the historical WebScale Intelligence tag
-   pass in its repository-history section. Neither identity is credited with
-   project ownership or upstream authorship.
+   tooling to Agentic Brain, Codebuff or the seven tags, and it contains no
+   evidence of legal incorporation, ownership or corporate structure. This map
+   records the stated independent organisational role and tooling credit
+   without inferring those details. The formal documentation decision is
+   `mem-d7fe31544dfb854e`; the broader open-evidence record remains
+   `mem-c8316737c88cfb4d`.
+6. **Execution identities in CREDITS:** `CREDITS.md` records the Codebuff/Buffy
+   commit identity and the historical WebScale Intelligence tag pass in its
+   repository-history section. Neither identity is credited with project
+   ownership or upstream authorship.
 7. **Historical upstream tags:** `985be9c` contains 129 tags in 37 files,
    including upstream files. The current HEAD has exactly seven tags in
    branch-added Windows files, and no upstream tag. If “no upstream tagging”
@@ -545,29 +543,66 @@ their residual evidence limits are stated here.
    (verified from the test sources). The tag comments are valid provenance
    references, not current measurements.
 9. **No dedicated memory record:** There is no pre-existing record specific to
-   `CREDITS.md`, root README attribution, `.gitignore`, or `Cargo.lock`. New
-   records `mem-b7c20f92dd3f43dc`, `mem-5464f2248226bea8`, and
-   `mem-c8316737c88cfb4d` cover the map/inventory/gaps; the documentation
-   itself is published in this commit. Future work may split these records if
-   needed.
-10. **Fork main visibility:** The fork’s `main` is exactly upstream and has no
+   `CREDITS.md`, root README attribution, `.gitignore`, or `Cargo.lock`. The
+   documentation history is `mem-371642c99d63fd1f`; aggregate/build/docs
+   records cover the ignore rule and lockfile, and no separate atom is
+   warranted for a generated lockfile or ignore rule. New records
+   `mem-b7c20f92dd3f43dc`, `mem-5464f2248226bea8`, and
+   `mem-c8316737c88cfb4d` cover the map/inventory/gaps; the documentation itself
+   is published in `7becac4`, and this consolidation changes only the map.
+   Future work may split these records if needed.
+10. **Fork main visibility:** The fork's `main` is exactly upstream and has no
     `CREDITS.md` or `PROVENANCE.md`; all fork attribution is on the
     `webscale-intelligence/windows-support` branch. This is intentional branch
     isolation, but a reader browsing `main` sees no fork attribution.
-
 11. **Historical memory refs:** All 42 live records now use only
     repository-relative refs (or no refs), and 34 records were normalized in
     place with IDs, titles and bodies unchanged. Two records whose bodies
     described the workspace layout were superseded by sanitized replacements;
     the predecessors remain addressable history and are not live or map-linked.
-    This is an internal memory-hygiene item, not a public repository disclosure.
+    The predecessors retain their original bodies as internal history. No
+    verified absolute drive path, local username or machine name appears in the
+    live records. This is an internal memory-hygiene item, not a public
+    repository disclosure.
 12. **Ignored build artifacts:** `poc/windows-native/target/` contains generated
     dependency files with local absolute paths. It is excluded by
     `poc/windows-native/.gitignore`, is not tracked, and is not published.
     It should not be committed or packaged.
-13. **Upstream guest paths:** Upstream files contain guest home-directory and
+13. **Upstream guest paths:** `poc/ten-million-webservers/init_vms.sh`,
+    `run_client_vm.sh` and `run_server_vm.sh` contain guest home-directory and
     temporary-directory paths; they are existing upstream content, are not
     rewritten by this branch, and are flagged separately for maintainers.
+14. **Historical README placeholder:** The pre-correction branch history still
+    contains the generic drive-letter placeholder in
+    `poc/windows-native/README.md`; it was introduced in `350e99f` and is
+    visible to history readers. It was a placeholder, not a real user path, and
+    history is not rewritten. The committed file uses the neutral
+    `<extracted-rust-std-sysroot>` placeholder.
+
+### Path privacy
+
+Every path in the branch-owned public provenance surface is project-relative:
+`poc/windows-native/...`, `CREDITS.md`, `README.md` and `PROVENANCE.md`. The
+source tag comments contain only the file's own project-relative location.
+
+Corrections made in the packaging pass:
+
+- `poc/windows-native/README.md` used a drive-letter placeholder as an MSVC
+  example. It now uses `<extracted-rust-std-sysroot>`; the placeholder was not
+  a real user path, but its drive-letter form was removed.
+- This map's maintenance command used a workspace-level Brain CLI path outside
+  the repository root. It now uses the generic `agent-memory show <id>` command.
+- The 34 in-place ref normalizations and the two sanitized body replacements
+  are recorded in item 11. They changed refs/bodies only, not IDs, titles or
+  authorship.
+- No absolute local path, local username, machine name, workspace location or
+  parent-directory reference remains in branch-owned tags, comments,
+  `CREDITS.md`, `PROVENANCE.md`, build scripts or configuration comments.
+
+The residual disclosures are items 11–14 and are not repeated here. In
+particular, ignored `target/` artifacts and upstream guest paths remain
+untracked and untouched, and the historical README placeholder is disclosed
+rather than rewritten.
 
 ## 7. Future Maintenance
 
@@ -587,18 +622,28 @@ For every new contribution:
    existing Brain ID and must not claim AI authorship. If the code is upstream,
    do not tag it.
 5. **Update `PROVENANCE.md`.** Add the file/section, commit hashes, feature
-   description, current/historical tag status, and Brain link. Never change the
-   root README to add fork attribution.
+   description, current/historical tag status, and Brain link. Put any new
+   record description in §3 and update the relevant association table
+   (contribution, feature or commit) rather than duplicating it.
+   Never change the root README to add fork attribution.
 6. **Update Agentic Brain.** Link the existing record if its subject matches;
    otherwise create a record with a verified/non-fabricated ID and state the
    gap. Do not rewrite old atoms to hide history.
 7. **Verify.** Confirm `git grep -n '\[TAG[:]' HEAD` has no tags in upstream
    paths, confirm the root README hash against `origin/main`, confirm no source
-   changes were attributed to upstream, and run the repository’s normal checks.
+   changes were attributed to upstream, and run the repository's normal checks.
 8. **Check path privacy.** Search every new tag, comment, document and memory
    record for drive letters, home directories, usernames, machine names,
    workspace paths and parent-directory references. Keep public references
    project-relative; do not reproduce ignored build artifacts.
+
+### Push target check
+
+Before any future push, check `git remote -v`, `git branch -vv` and
+`git push --dry-run --verbose`, and pass the intended remote explicitly. This
+clone's remote naming is unconventional: upstream is `origin`, the fork is
+`pyro`, and local `main` tracks the upstream. The hazard and the recommended
+correction are analysed in §8.
 
 ### Maintenance commands
 
@@ -619,6 +664,11 @@ git grep -n '\[TAG[:]' HEAD -- README.md do.sh guests poc/lfi-runtime-minimal \
 sha256sum README.md
 git show origin/main:README.md | sha256sum
 
+# Push target (read-only dry run)
+git remote -v
+git branch -vv
+git push --dry-run --verbose
+
 # Brain references (run with the configured Agentic Brain CLI)
 agent-memory show <id>
 ```
@@ -637,11 +687,10 @@ Evidence: <git command/output or API>
 
 ## 8. Verification Record
 
-At packaging, immediately before this commit:
+At packaging:
 
 - Parent HEAD: `49cfde1f57500be1bc68deab3a41d9458fe1efb4`
 - Parent tree: `aa932b8799762cded79887ff43497709ae1b8d6a`
-- Fork branch remote at `49cfde1`: same HEAD and tree
 - Upstream `main`: `ee88d8a2a77b9b43ecd7b16c42a2fdfd3d3ee714`
 - `git diff --name-status origin/main..49cfde1`: 16 additions, 0 modifications,
   0 deletions
@@ -650,85 +699,89 @@ At packaging, immediately before this commit:
 - Current tags: 7 tags in 7 branch-added Windows files; no upstream tags
 - Historical `985be9c`: 129 tags in 37 files (commit message says 130)
 - Fork `main`: exactly upstream `ee88d8a`
+- Fork branch remote immediately before publication: `49cfde1`, same HEAD and
+  tree
+- Packaging commit `7becac4`: tree
+  `326bfd5d51c2c0b4f47ffcbaccb86fe5d0754510`, four files, published to the fork
+  branch at the same HEAD and tree
 
-This commit contains only `PROVENANCE.md`, `CREDITS.md`,
-`poc/windows-native/README.md` and `poc/windows-native/build.ps1`. After it:
+The packaging commit contains only `PROVENANCE.md`, `CREDITS.md`,
+`poc/windows-native/README.md` and `poc/windows-native/build.ps1`. After
+packaging and before this consolidation:
 
 - `git diff --name-status origin/main..HEAD`: 17 additions, 0 modifications,
   0 deletions
 - Current HEAD tree files: 56
 - Branch commits relative to upstream: 15
-- `git status --porcelain`: clean
 - Current tags: 7 tags in 7 files; no upstream tag
 - All 42 map memory IDs resolve in the `webscale-intelligence` Brain project;
   23 attached plus 19 reviewed-not-attached cover the 42 with no overlap
-- Every commit, blob and tree hash cited in this map resolves in the local
+- Every commit, blob and tree hash cited in the map resolves in the local
   object database
 - Root README: `518b82c734df7d0213ee08fc292155e76efc54e83bf35b2b5080cbc48e9596e3`
   (identical to `origin/main`)
+- `git status --porcelain`: clean after packaging
 
-A file cannot record the hash of the commit that contains it. The hash of this
-packaging commit is recoverable with:
+At this consolidation:
+
+- Parent HEAD: `7becac463351d3b85269ff86824c5da782a62eee` (published, unchanged)
+- Parent tree: `326bfd5d51c2c0b4f47ffcbaccb86fe5d0754510`
+- This commit is local-only and was not pushed at consolidation; the published
+  fork head remains `7becac4`
+- This commit changes only `PROVENANCE.md`; no code, tag, upstream file,
+  ignored artifact or remote configuration
+- `git diff --name-status origin/main..HEAD`: 17 additions, 0 modifications,
+  0 deletions
+- Current HEAD tree files: 56
+- Branch commits relative to upstream: 16 (15 Buffy/Codebuff, 1 WebScale
+  Intelligence)
+- Current tags: 7 tags in 7 files; no upstream tag
+- All 42 map memory IDs resolve; 23 attached plus 19 reviewed-not-attached,
+  with no overlap and no live ID outside the set
+- Every commit, blob and tree hash cited in the map resolves in the local
+  object database
+- All internal section links and anchors were rechecked after restructuring
+- All repository paths referenced by the map exist at the appropriate revision
+- Root README: `518b82c734df7d0213ee08fc292155e76efc54e83bf35b2b5080cbc48e9596e3`
+  (identical to `origin/main`)
+- Worktree clean after commit
+
+A file cannot record the hash of the commit that contains it. The hash of the
+packaging commit is `7becac4`; the hash of this consolidation is recoverable
+with:
 
 ```sh
 git log -1 --format=%H -- PROVENANCE.md
 ```
 
-The Brain ref normalization changed 34 existing atoms in place; it did not
-alter IDs, titles or bodies. Two workspace-layout bodies were separately
-superseded by sanitized replacements; their predecessors remain addressable
-history.
+The packaging commit was finalized before publication; earlier packaging drafts
+exist only as unreferenced local reflog entries. This consolidation is a new
+commit on top of `7becac4`; it was not amended into the published commit, does
+not rebase or rewrite any published history, and was not force-pushed.
 
-## 9. Filesystem Path Privacy
-
-Every path in the branch-owned public provenance surface is project-relative:
-`poc/windows-native/...`, `CREDITS.md`, `README.md` and `PROVENANCE.md`. The
-source tag comments contain only the file's own project-relative location.
-
-Corrections made in this pass:
-
-- `poc/windows-native/README.md` used a drive-letter placeholder as an
-  MSVC example. It now uses `<extracted-rust-std-sysroot>`; the placeholder
-  was not a real user path, but its drive-letter form was removed.
-- This map's maintenance command used a workspace-level Brain CLI path outside
-  the repository root. It now uses the generic `agent-memory show <id>` command.
-- Thirty-four Agentic Brain records had workspace-relative refs replaced in
-  place with repository-relative refs; IDs, titles and bodies are unchanged.
-- Two records with workspace-layout bodies were replaced by sanitized atoms
-  (`mem-44425054eb415438`, `mem-9c190cae04b937b1`); the predecessors remain
-  addressable history.
-- No absolute local path, local username, machine name, workspace location or
-  parent-directory reference remains in branch-owned tags, comments,
-  `CREDITS.md`, `PROVENANCE.md`, build scripts or configuration comments.
-
-Separate disclosures, not rewritten:
-
-- Ignored `poc/windows-native/target/` build artifacts contain generated
-  dependency files with local absolute paths. They are excluded by
-  `poc/windows-native/.gitignore`, are not tracked and are not published.
-- Upstream `poc/ten-million-webservers/init_vms.sh`, `run_client_vm.sh` and
-  `run_server_vm.sh` contain guest home-directory and temporary-directory paths.
-  These are existing upstream contents and remain untouched.
-- The pre-correction branch history still contains the generic drive-letter
-  placeholder in `poc/windows-native/README.md`; it was introduced in
-  `350e99f` and is visible to history readers. It was a placeholder, not a real
-  user path, and history is not rewritten. The committed file uses a neutral
-  placeholder.
-
-Agentic Brain records:
-
-- All 42 live records resolve and now use only project-relative refs (or no
-  refs); they contain no absolute drive paths, local usernames or machine names.
-- The two superseded predecessors retain their original bodies as internal
-  history; they are not live or map-linked. They are flagged in §6 as an
-  internal hygiene item.
+Remote naming at consolidation remains unconventional: `origin` is upstream,
+`pyro` is the fork; this branch tracks `pyro`, while local `main` tracks
+`origin/main`. A bare `git push` on this branch was dry-run verified to target
+the fork; a bare push from `main`, or an explicit `git push origin`, would
+target upstream. The safest correction is a conventional rename (`origin` →
+`upstream`, `pyro` → `origin`) plus a fork push default, but it has not been
+applied. Applying that rename would change this branch's fetch default from
+upstream to the fork, rename the remote-tracking refs, and require this map's
+`origin/main` references and `git fetch origin` command to become `upstream/main`
+and `git fetch upstream`; `main` would still fetch `upstream` through its
+tracking, and scripts naming `pyro` would need updating. Do not
+use `git push --all` or `--mirror` while this naming remains: on `main`,
+`--all` targets upstream and would offer every local branch there. Apply any
+rename as a separate, reviewed configuration change with the map updated in the
+same pass. No remote name, URL, tracking setting or push default was changed by
+this commit.
 
 ## Appendix A. Complete historical upstream tag index (`985be9c`)
 
 All 129 tags below were introduced by `985be9c` in **upstream paths**.
 They were generic research/concept tags, not current fork tags, and had no
 Agentic Brain memory IDs. `d08da5b` removed every upstream tag; the current
-tree has only the seven branch tags listed in §3. The commit message says 130;
+tree has only the seven branch tags listed in §4. The commit message says 130;
 the actual tag-marker line count is 129.
 
 | # | Tag | File and precise location | Contribution / scope | Memory ID | Status |
