@@ -42,6 +42,7 @@ pub struct ServerReport {
     pub workers: usize,
     pub connections: u64,
     pub requests: u64,
+    pub failed_requests: u64,
     pub bytes_in: u64,
     pub bytes_out: u64,
     pub elapsed_ms: u128,
@@ -70,7 +71,9 @@ impl HttpServer for WinsockThreadPool {
 struct Counters {
     connections: AtomicU64,
     admitted: AtomicU64,
+    finished: AtomicU64,
     requests: AtomicU64,
+    failed_requests: AtomicU64,
     bytes_in: AtomicU64,
     bytes_out: AtomicU64,
 }
@@ -151,7 +154,9 @@ pub fn serve_listener(
     }
 
     if let Some(max_requests) = config.max_requests {
-        while counters.requests.load(Ordering::Acquire) < max_requests
+        // `finished`, not `requests`, because an admitted connection that
+        // resets before a response must still resolve its budget slot.
+        while counters.finished.load(Ordering::Acquire) < max_requests
             && !stop.load(Ordering::Acquire)
         {
             std::thread::sleep(Duration::from_millis(1));
@@ -175,6 +180,7 @@ pub fn serve_listener(
         workers: config.workers,
         connections: counters.connections.load(Ordering::Relaxed),
         requests: counters.requests.load(Ordering::Relaxed),
+        failed_requests: counters.failed_requests.load(Ordering::Relaxed),
         bytes_in: counters.bytes_in.load(Ordering::Relaxed),
         bytes_out: counters.bytes_out.load(Ordering::Relaxed),
         elapsed_ms: started.elapsed().as_millis(),
@@ -201,8 +207,12 @@ fn worker(
                         counters.bytes_out.fetch_add(bytes_out, Ordering::Relaxed);
                         counters.requests.fetch_add(1, Ordering::Relaxed);
                     }
-                    Err(error) => eprintln!("connection error: {error}"),
+                    Err(error) => {
+                        counters.failed_requests.fetch_add(1, Ordering::Relaxed);
+                        eprintln!("connection error: {error}");
+                    }
                 }
+                counters.finished.fetch_add(1, Ordering::Relaxed);
             }
             Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
                 std::thread::sleep(Duration::from_millis(1));
@@ -224,15 +234,18 @@ fn handle_connection(mut stream: TcpStream) -> io::Result<(u64, u64)> {
     stream.set_write_timeout(Some(Duration::from_secs(5)))?;
     let mut request = Vec::with_capacity(1024);
     let mut buffer = [0u8; 4096];
+    let mut too_large = false;
 
     loop {
         match stream.read(&mut buffer) {
             Ok(0) => break,
             Ok(count) => {
                 request.extend_from_slice(&buffer[..count]);
-                if request.len() > MAX_REQUEST_BYTES
-                    || request.windows(4).any(|window| window == b"\r\n\r\n")
-                {
+                if request.len() > MAX_REQUEST_BYTES {
+                    too_large = true;
+                    break;
+                }
+                if request.windows(4).any(|window| window == b"\r\n\r\n") {
                     break;
                 }
             }
@@ -248,7 +261,12 @@ fn handle_connection(mut stream: TcpStream) -> io::Result<(u64, u64)> {
         }
     }
 
-    let response = response_for(&request);
+    let header_complete = request.windows(4).any(|window| window == b"\r\n\r\n");
+    let response = if too_large || !header_complete {
+        BAD_REQUEST
+    } else {
+        response_for(&request)
+    };
     stream.write_all(response)?;
     stream.flush()?;
     Ok((request.len() as u64, response.len() as u64))

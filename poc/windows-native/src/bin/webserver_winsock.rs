@@ -64,7 +64,12 @@ fn main() {
         },
     );
     println!(
-        "requests={} connections={} bytes_in={} bytes_out={} elapsed_ms={}",
-        report.requests, report.connections, report.bytes_in, report.bytes_out, report.elapsed_ms
+        "requests={} failed_requests={} connections={} bytes_in={} bytes_out={} elapsed_ms={}",
+        report.requests,
+        report.failed_requests,
+        report.connections,
+        report.bytes_in,
+        report.bytes_out,
+        report.elapsed_ms
     );
 }

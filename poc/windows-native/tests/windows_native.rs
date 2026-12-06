@@ -3,9 +3,41 @@ use ai10m_windows::webserver::{serve_listener, ServerConfig};
 use ai10m_windows::{fibers, platform, scheduler};
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
+use std::os::windows::io::AsRawSocket;
 use std::sync::atomic::AtomicBool;
-use std::sync::{Arc, Barrier};
+use std::sync::{mpsc, Arc, Barrier};
 use std::time::Duration;
+
+const SOL_SOCKET: i32 = 0xffff;
+const SO_LINGER: i32 = 0x0080;
+
+#[repr(C)]
+struct Linger {
+    onoff: u16,
+    linger: u16,
+}
+
+#[link(name = "ws2_32")]
+unsafe extern "system" {
+    fn setsockopt(socket: usize, level: i32, option: i32, value: *const u8, length: i32) -> i32;
+}
+
+fn reset_on_close(stream: &TcpStream) {
+    let linger = Linger {
+        onoff: 1,
+        linger: 0,
+    };
+    let result = unsafe {
+        setsockopt(
+            stream.as_raw_socket() as usize,
+            SOL_SOCKET,
+            SO_LINGER,
+            &linger as *const Linger as *const u8,
+            std::mem::size_of::<Linger>() as i32,
+        )
+    };
+    assert_eq!(result, 0, "setsockopt(SO_LINGER)");
+}
 
 #[test]
 fn reports_a_supported_windows_version() {
@@ -199,5 +231,81 @@ fn max_requests_is_a_hard_cap_under_concurrency() {
 
     assert_eq!(ok_responses, 1, "max_requests must cap completed responses");
     assert_eq!(report.requests, 1);
+    assert_eq!(report.failed_requests, 0);
     assert!(report.connections >= report.requests);
+}
+
+#[test]
+fn oversized_request_gets_bad_request() {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind test listener");
+    let address = listener.local_addr().expect("test address");
+    let stop = Arc::new(AtomicBool::new(false));
+    let config = ServerConfig {
+        bind: address,
+        workers: 1,
+        max_requests: Some(1),
+    };
+    let server = std::thread::spawn(move || serve_listener(listener, config, stop));
+
+    let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(2))
+        .expect("connect to test server");
+    stream
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .expect("read timeout");
+    let mut request = b"GET / HTTP/1.1\r\nHost: localhost\r\n".to_vec();
+    request.resize(66 * 1024, b'x');
+    let _ = stream.write_all(&request);
+    let _ = stream.shutdown(std::net::Shutdown::Write);
+    let mut response = String::new();
+    stream.read_to_string(&mut response).expect("read response");
+    assert!(
+        response.starts_with("HTTP/1.1 400 Bad Request"),
+        "response: {response:?}"
+    );
+
+    let report = server
+        .join()
+        .expect("server thread")
+        .expect("server result");
+    assert_eq!(report.requests, 1);
+    assert_eq!(report.failed_requests, 0);
+}
+
+#[test]
+fn client_reset_resolves_finite_request_budget() {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind test listener");
+    let address = listener.local_addr().expect("test address");
+    let stop = Arc::new(AtomicBool::new(false));
+    let config = ServerConfig {
+        bind: address,
+        workers: 1,
+        max_requests: Some(1),
+    };
+    let (tx, rx) = mpsc::channel();
+    let server_stop = Arc::clone(&stop);
+    let server = std::thread::spawn(move || {
+        let result = serve_listener(listener, config, server_stop);
+        let _ = tx.send(result);
+    });
+
+    let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(2))
+        .expect("connect to test server");
+    stream
+        .write_all(b"GET / HTTP/1.1\r\nHost: localhost\r\n")
+        .expect("write partial request");
+    std::thread::sleep(Duration::from_millis(100));
+    reset_on_close(&stream);
+    drop(stream);
+
+    let report = match rx.recv_timeout(Duration::from_secs(2)) {
+        Ok(result) => result.expect("server result"),
+        Err(error) => {
+            stop.store(true, std::sync::atomic::Ordering::Release);
+            let _ = server.join();
+            panic!("finite request budget did not resolve after reset: {error}");
+        }
+    };
+    let _ = server.join();
+    assert_eq!(report.requests + report.failed_requests, 1);
+    assert!(report.failed_requests <= 1);
 }

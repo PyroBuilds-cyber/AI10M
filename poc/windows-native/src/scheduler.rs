@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 type Handle = *mut c_void;
 const CREATE_SUSPENDED: u32 = 0x0000_0004;
 const WAIT_OBJECT_0: u32 = 0;
-const WAIT_TIMEOUT: u32 = 258;
+const WAIT_INFINITE: u32 = u32::MAX;
 
 #[link(name = "kernel32")]
 unsafe extern "system" {
@@ -77,13 +77,15 @@ unsafe fn shutdown(states: &[Box<WorkerState>], handles: &[Handle]) -> Result<()
     }
 
     for handle in handles {
-        let wait = WaitForSingleObject(*handle, 5_000);
-        let closed = CloseHandle(*handle);
-        if wait == WAIT_TIMEOUT && first_error.is_none() {
-            first_error = Some("a worker did not stop within five seconds".into());
-        } else if wait != WAIT_OBJECT_0 && wait != WAIT_TIMEOUT && first_error.is_none() {
+        // Wait until the worker has actually returned before closing its
+        // handle or dropping its state. The hot loop is allocation-free, so a
+        // bounded stop signal is sufficient; a timeout would risk a use-after-
+        // free if the thread were still running.
+        let wait = WaitForSingleObject(*handle, WAIT_INFINITE);
+        if wait != WAIT_OBJECT_0 && first_error.is_none() {
             first_error = Some(format!("WaitForSingleObject returned {wait}"));
         }
+        let closed = CloseHandle(*handle);
         if closed == 0 && first_error.is_none() {
             first_error = Some(format!(
                 "CloseHandle failed during shutdown: {}",
