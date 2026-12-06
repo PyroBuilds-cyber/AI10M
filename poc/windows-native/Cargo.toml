@@ -24,9 +24,11 @@ path = "src/bin/webserver_winsock.rs"
 
 [profile.release]
 opt-level = 3
-panic = "abort"
 lto = "thin"
 codegen-units = 1
 
-[profile.dev]
-panic = "abort"
+
+# Unwind is required so the HTTP worker boundary can catch a panic, signal the
+# pool to stop, and report the failure instead of leaving a finite run waiting
+# on a dead worker. Fiber entry points catch their own panics before switching
+# back, so an unwind never crosses a fiber stack.

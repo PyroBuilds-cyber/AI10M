@@ -73,8 +73,8 @@ zero bytes.
 
 ### Soak tests
 
-The normal suite contains twelve integration tests plus one unit test for the HTTP
-admission-slot unwind guard. One additional extended soak test is ignored by default. Run
+The normal suite contains thirteen integration tests plus three unit tests for fiber panic
+cleanup, the HTTP admission-slot unwind guard and the worker panic boundary. One additional extended soak test is ignored by default. Run
 the bounded and extended tests explicitly (the linker setting is the same one used by
 `build.ps1`):
 

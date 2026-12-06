@@ -48,25 +48,6 @@ pub struct ServerReport {
     pub elapsed_ms: u128,
 }
 
-pub trait HttpServer {
-    fn name(&self) -> &'static str;
-    fn serve(&self, config: ServerConfig, stop: Arc<AtomicBool>) -> Result<ServerReport, String>;
-}
-
-pub struct WinsockThreadPool;
-
-impl HttpServer for WinsockThreadPool {
-    fn name(&self) -> &'static str {
-        "winsock-threadpool"
-    }
-
-    fn serve(&self, config: ServerConfig, stop: Arc<AtomicBool>) -> Result<ServerReport, String> {
-        let listener = TcpListener::bind(config.bind)
-            .map_err(|error| format!("bind {} failed: {error}", config.bind))?;
-        serve_listener(listener, config, stop)
-    }
-}
-
 #[derive(Default)]
 struct Counters {
     connections: AtomicU64,
@@ -75,6 +56,7 @@ struct Counters {
     requests: AtomicU64,
     failed_requests: AtomicU64,
     worker_errors: AtomicU64,
+    panics: AtomicU64,
     bytes_in: AtomicU64,
     bytes_out: AtomicU64,
 }
@@ -107,7 +89,9 @@ impl Counters {
 
 /// Bind and serve until `stop` is set or `max_requests` is reached.
 pub fn serve(config: ServerConfig, stop: Arc<AtomicBool>) -> Result<ServerReport, String> {
-    WinsockThreadPool.serve(config, stop)
+    let listener = TcpListener::bind(config.bind)
+        .map_err(|error| format!("bind {} failed: {error}", config.bind))?;
+    serve_listener(listener, config, stop)
 }
 
 /// Testable entry point for an already-bound listener (including port 0).
@@ -175,24 +159,27 @@ pub fn serve_listener(
         }
     }
 
-    let mut panicked = false;
+    let mut thread_failed = false;
     for handle in handles {
         if handle.join().is_err() {
-            // A panic in one worker must not leave the remaining workers
-            // detached and running against a listener the caller believes is
-            // finished. Set stop before joining the rest of the pool.
+            // Defensive: the guarded worker should catch a normal panic. If a
+            // thread still terminates abnormally, do not report a clean run.
             stop.store(true, Ordering::Release);
-            panicked = true;
+            thread_failed = true;
         }
     }
-    if panicked {
-        return Err("an HTTP worker panicked".to_string());
+    if thread_failed {
+        return Err("an HTTP worker thread terminated unexpectedly".to_string());
     }
     let worker_errors = counters.worker_errors.load(Ordering::Acquire);
     if worker_errors != 0 {
         return Err(format!(
             "{worker_errors} HTTP worker(s) stopped on accept errors"
         ));
+    }
+    let panics = counters.panics.load(Ordering::Acquire);
+    if panics != 0 {
+        return Err(format!("{panics} HTTP worker(s) panicked"));
     }
 
     Ok(ServerReport {
@@ -227,16 +214,23 @@ fn worker(
     stop: Arc<AtomicBool>,
     max_requests: Option<u64>,
 ) {
-    // Catch an unwinding worker so it can signal stop and be reported as an
-    // error instead of leaving a no-max server waiting forever. Release builds
-    // use panic=abort, where process termination is the only possible outcome.
     let worker_counters = Arc::clone(&counters);
     let worker_stop = Arc::clone(&stop);
-    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+    run_guarded_worker(counters, stop, move || {
         worker_loop(listener, worker_counters, worker_stop, max_requests)
-    }));
+    });
+}
+
+/// Run a worker body behind a panic boundary. The profile uses unwinding, so
+/// this branch is reachable in release builds as well as tests. A panic must
+/// signal the pool and be reported, not leave a finite run waiting forever.
+fn run_guarded_worker<F>(counters: Arc<Counters>, stop: Arc<AtomicBool>, body: F)
+where
+    F: FnOnce(),
+{
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(body));
     if result.is_err() {
-        counters.worker_errors.fetch_add(1, Ordering::Relaxed);
+        counters.panics.fetch_add(1, Ordering::Relaxed);
         stop.store(true, Ordering::Release);
         eprintln!("HTTP worker panicked");
     }
@@ -259,7 +253,7 @@ fn worker_loop(
                 let _admission = AdmissionGuard {
                     counters: &counters,
                 };
-                match handle_connection(stream) {
+                match handle_connection(stream, &stop) {
                     Ok((bytes_in, bytes_out)) => {
                         counters.bytes_in.fetch_add(bytes_in, Ordering::Relaxed);
                         counters.bytes_out.fetch_add(bytes_out, Ordering::Relaxed);
@@ -299,7 +293,7 @@ fn worker_loop(
     }
 }
 
-fn handle_connection(mut stream: TcpStream) -> io::Result<(u64, u64)> {
+fn handle_connection(mut stream: TcpStream, stop: &AtomicBool) -> io::Result<(u64, u64)> {
     // On Windows an accepted socket can inherit the listener's nonblocking
     // mode. Clear it before setting timeouts so a partial request is read
     // instead of being mistaken for an empty one.
@@ -309,8 +303,16 @@ fn handle_connection(mut stream: TcpStream) -> io::Result<(u64, u64)> {
     let mut request = Vec::with_capacity(1024);
     let mut buffer = [0u8; 4096];
     let mut too_large = false;
+    let request_started = Instant::now();
 
     loop {
+        // Bound one admitted request end-to-end, including a slow client that
+        // sends a byte just before every idle timeout. The worker can then
+        // stop and the pool can join it; per-read timeouts alone are not a
+        // total request deadline.
+        if stop.load(Ordering::Acquire) || request_started.elapsed() >= Duration::from_secs(5) {
+            break;
+        }
         match stream.read(&mut buffer) {
             Ok(0) => break,
             Ok(count) => {
@@ -371,5 +373,16 @@ mod tests {
         }));
         assert!(result.is_err());
         assert_eq!(counters.finished.load(Ordering::Acquire), 1);
+    }
+
+    #[test]
+    fn worker_panic_is_caught_and_signals_stop() {
+        let counters = Arc::new(Counters::default());
+        let stop = Arc::new(AtomicBool::new(false));
+        run_guarded_worker(Arc::clone(&counters), Arc::clone(&stop), || {
+            panic!("simulated worker panic")
+        });
+        assert!(stop.load(Ordering::Acquire));
+        assert_eq!(counters.panics.load(Ordering::Acquire), 1);
     }
 }

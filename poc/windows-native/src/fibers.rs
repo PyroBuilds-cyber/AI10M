@@ -34,8 +34,10 @@ unsafe extern "system" {
 // access: only one fiber or the scheduler runs at a time.
 struct FiberState {
     rounds: u64,
+    panic_after: Option<u64>,
     work: Cell<u64>,
     done: Cell<bool>,
+    failed: Cell<bool>,
     scheduler: FiberHandle,
     handle: FiberHandle,
 }
@@ -59,9 +61,20 @@ unsafe extern "system" fn fiber_entry(parameter: *mut c_void) {
     // only one fiber runs at a time. Never hold a `&mut FiberState` across
     // `SwitchToFiber`: the scheduler also accesses the same fields there.
     let state = unsafe { &*(parameter as *const FiberState) };
-    for _ in 0..state.rounds {
-        state.work.set(state.work.get().wrapping_add(1));
-        SwitchToFiber(state.scheduler);
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        for _ in 0..state.rounds {
+            if state.panic_after == Some(state.work.get()) {
+                panic!("simulated fiber panic");
+            }
+            state.work.set(state.work.get().wrapping_add(1));
+            SwitchToFiber(state.scheduler);
+        }
+    }));
+    if result.is_err() {
+        // A panic must not unwind through a fiber boundary. Record it, mark
+        // the fiber done, and switch back so the scheduler can clean up all
+        // fibers and return a normal error.
+        state.failed.set(true);
     }
     state.done.set(true);
     // The scheduler observes `done` and never resumes this fiber again.
@@ -77,6 +90,15 @@ unsafe extern "system" fn fiber_entry(parameter: *mut c_void) {
 /// Windows for its default stack, whose sizes are not measured here
 /// (`default_stack` is then true and the byte counters are zero).
 pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport, String> {
+    run_impl(fibers, rounds, stack_bytes, None)
+}
+
+fn run_impl(
+    fibers: usize,
+    rounds: u64,
+    stack_bytes: usize,
+    panic_after: Option<u64>,
+) -> Result<FiberReport, String> {
     if fibers == 0 {
         return Err("fibers must be greater than zero".into());
     }
@@ -106,8 +128,10 @@ pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport
     for id in 0..fibers {
         let mut state = Box::new(FiberState {
             rounds,
+            panic_after,
             work: Cell::new(0),
             done: Cell::new(false),
+            failed: Cell::new(false),
             scheduler,
             handle: std::ptr::null_mut(),
         });
@@ -148,6 +172,7 @@ pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport
     }
 
     let total_work = states.iter().map(|state| state.work.get()).sum();
+    let failed = states.iter().any(|state| state.failed.get());
     for handle in &handles {
         unsafe {
             DeleteFiber(*handle);
@@ -158,6 +183,10 @@ pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport
             "ConvertFiberToThread failed: {}",
             std::io::Error::last_os_error()
         ));
+    }
+
+    if failed {
+        return Err("a fiber panicked".to_string());
     }
 
     let memory = memory_snapshot();
@@ -173,4 +202,15 @@ pub fn run(fibers: usize, rounds: u64, stack_bytes: usize) -> Result<FiberReport
         peak_working_set_bytes: memory.map(|snapshot| snapshot.peak_working_set_bytes),
         elapsed_ms: started.elapsed().as_millis(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fiber_panic_is_reported_after_cleanup() {
+        let error = run_impl(2, 2, 64 * 1024, Some(1)).expect_err("fiber panic");
+        assert!(error.contains("a fiber panicked"), "error: {error}");
+    }
 }
