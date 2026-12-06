@@ -1,4 +1,6 @@
 // [TAG: WINDOWS_FIBER_RUNTIME]
+// Provenance: branch-introduced Windows fiber backend, informed by the Agentic
+// Brain decision "Windows native port architecture" (mem-6bd854899703933e).
 //! Dense execution contexts using Windows fibers.
 //!
 //! This is the Windows analogue of the LFI PoC's "many guests, one host

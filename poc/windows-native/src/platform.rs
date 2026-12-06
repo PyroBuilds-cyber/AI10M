@@ -1,4 +1,6 @@
 // [TAG: WINDOWS_PLATFORM]
+// Provenance: branch-introduced evidence layer, informed by the Agentic Brain
+// decision "Windows native port architecture" (mem-6bd854899703933e).
 //! Small Win32 platform layer shared by the Windows backends.
 
 use std::ffi::c_void;

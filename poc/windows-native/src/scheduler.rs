@@ -1,4 +1,6 @@
 // [TAG: WINDOWS_SCHEDULER]
+// Provenance: branch-introduced Windows scheduler, informed by the Agentic Brain
+// decision "Windows native port architecture" (mem-6bd854899703933e).
 //! Pre-emptive round-robin scheduling over native Windows worker threads.
 //!
 //! The upstream scheduler saves and replaces an ARM64 Linux signal frame.

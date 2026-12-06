@@ -1,4 +1,6 @@
 # [TAG: WINDOWS_BUILD]
+# Provenance: branch-introduced toolchain path, informed by the Agentic Brain
+# result "Windows toolchain resolved with bundled rust-lld" (mem-9ed6a083cedd045f).
 param(
     [switch]$Test,
     [switch]$Release,

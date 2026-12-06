@@ -1,4 +1,6 @@
 // [TAG: WINDOWS_TESTS]
+// Provenance: branch-introduced test and measurement coverage, informed by the
+// Agentic Brain result "Windows port tests and measurements" (mem-b91a87a7e67613ba).
 use ai10m_windows::webserver::{serve_listener, ServerConfig, ServerReport};
 use ai10m_windows::{fibers, platform, scheduler};
 use std::io::{Read, Write};

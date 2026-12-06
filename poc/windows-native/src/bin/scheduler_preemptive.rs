@@ -1,4 +1,3 @@
-// [TAG: WINDOWS_SCHEDULER_BIN]
 use ai10m_windows::{platform, scheduler};
 
 fn value(args: &[String], flag: &str) -> Option<String> {

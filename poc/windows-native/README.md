@@ -1,4 +1,3 @@
-<!-- [TAG: DOC_WINDOWS_NATIVE] -->
 # AI10M Windows native port
 
 This directory adds **native Windows x86_64** backends for the AI10M ideas. It

@@ -1,4 +1,6 @@
 // [TAG: WINDOWS_PORT]
+// Provenance: branch-introduced module boundaries, informed by the Agentic Brain
+// decision "Windows native port architecture" (mem-6bd854899703933e).
 //! Native Windows x86_64 backends for the AI10M experiments.
 //!
 //! The upstream PoCs are AArch64/Linux-specific. This crate does not try to

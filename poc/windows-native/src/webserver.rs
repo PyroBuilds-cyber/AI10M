@@ -1,4 +1,6 @@
 // [TAG: WINDOWS_WEBSERVER]
+// Provenance: branch-introduced Winsock HTTP backend, informed by the Agentic
+// Brain decision "Windows native port architecture" (mem-6bd854899703933e).
 //! Native Windows HTTP server over Winsock.
 //!
 //! This is deliberately a kernel-TCP backend, not a port of smoltcp, AF_XDP

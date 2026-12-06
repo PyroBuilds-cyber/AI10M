@@ -1,4 +1,3 @@
-// [TAG: WINDOWS_WEBSERVER_BIN]
 use ai10m_windows::platform;
 use ai10m_windows::webserver::{serve_listener, ServerConfig};
 use std::net::{SocketAddr, TcpListener};

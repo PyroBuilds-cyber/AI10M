@@ -1,4 +1,3 @@
-// [TAG: WINDOWS_LFI_BIN]
 use ai10m_windows::{fibers, platform};
 
 fn value(args: &[String], flag: &str) -> Option<String> {

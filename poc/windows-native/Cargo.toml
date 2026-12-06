@@ -1,4 +1,3 @@
-# [TAG: WINDOWS_CARGO]
 [package]
 name = "ai10m-windows"
 version = "0.1.0"
