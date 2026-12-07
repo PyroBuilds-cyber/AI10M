@@ -36,11 +36,12 @@ decisions, review, changes, and released code.
 
 ## Repository history and execution
 
-Commit metadata records execution separately from ownership. Every fork commit
-on the source branch except the historical tag pass is authored by **Buffy** with a
-Codebuff co-author line in the commit message; the historical research/tag
-pass `985be9c` is authored by **WebScale Intelligence**. This section records
-who executed those commits. It does not transfer project ownership, review
+Commit metadata records execution separately from ownership. Every non-merge
+fork commit on the source branch except the historical tag pass is authored by
+**Buffy** with a Codebuff co-author line in the commit message; the historical
+research/tag pass `985be9c` is authored by **WebScale Intelligence**. The source
+branch merge commit `bd16494` is authored by **PyroLif Studio**. This section
+records who executed those commits. It does not transfer project ownership, review
 responsibility or upstream authorship, and it does not attribute the AI model
 to either identity.
 

@@ -6,6 +6,11 @@ Windows-native implementation and documentation contributed to AI10M from the
 `webscale-intelligence/windows-support`. It is included with that implementation
 in this pull request.
 
+> **Publication snapshot:** This map was authored at `8e81ab5`; the branch and
+> publication states recorded below are historical snapshots from that revision.
+> The documentation was later merged at `bd16494`, and the implementation is
+> included in this pull request. Those counts are not a live branch-status page.
+
 It complements, and does not replace, the Agentic Brain. The Brain remains the
 persistent, searchable provenance store; this file is the reviewable index for
 the repository. Memory IDs are linked, not invented. Where no appropriate

@@ -485,10 +485,10 @@ Use the QR code with the PayPal app.
 The payload has been decoded and checked in software; the app handoff itself has
 not been tested on a physical device.
 
-If the code cannot be scanned and you have no PayPal app, report it on the fork
-(an issue where the tracker is enabled, otherwise a pull request description); a
-verified browser-openable alternative will be added only once one actually
-exists.
+If the code cannot be scanned and you have no PayPal app, report it in the
+repository where you obtained it (an issue where the tracker is enabled,
+otherwise a pull request description); a verified browser-openable alternative
+will be added only once one actually exists.
 
 ## More Open-Source Projects
 
