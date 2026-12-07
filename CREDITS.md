@@ -45,8 +45,9 @@ fork commit on this branch except the historical tag pass is authored by
 research/tag pass `985be9c` is authored by **WebScale Intelligence**. The only
 merge commit in the fork-only history, `bd16494b99b96b36e7bf5156078ec79f4f222f9e`
 from fork PR #1, is authored by **PyroLif Studio**; its tree is identical to
-the documentation head `8e81ab5`. This section records who executed those
-commits. It does not transfer project ownership, review responsibility or
+the documentation head `8e81ab5`. [`PROVENANCE.md`](PROVENANCE.md) records the
+resulting branch head and commit counts. This section records who executed
+those commits. It does not transfer project ownership, review responsibility or
 upstream authorship, and it does not attribute the AI model to either
 identity.
 
