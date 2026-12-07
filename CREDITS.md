@@ -36,10 +36,11 @@ review, changes, and released code.
 
 Commit metadata records execution separately from ownership. Every fork commit
 on this branch except the historical tag pass is authored by **Buffy** with a
-Codebuff co-author trailer; the historical research/tag pass `985be9c` is
-authored by **WebScale Intelligence**. This section records who executed those
-commits. It does not transfer project ownership, review responsibility or
-upstream authorship, and it does not attribute the AI model to either identity.
+Codebuff co-author line in the commit message; the historical research/tag
+pass `985be9c` is authored by **WebScale Intelligence**. This section records
+who executed those commits. It does not transfer project ownership, review
+responsibility or upstream authorship, and it does not attribute the AI model
+to either identity.
 
 ## Independent agentic tooling organisation
 
@@ -61,9 +62,22 @@ is attributed separately to the Codebuff team in the repository history.
 No claim is made here about MuroAXO's legal incorporation status, ownership, or
 corporate structure.
 
+## Supporting the project
+
+[`SUPPORT.md`](SUPPORT.md) explains what this Windows implementation currently
+does, how to build and test it, how to report problems, and the optional ways to
+support continued development: referral links for Freebuff Desktop and Qoder,
+or a PayPal donation through the repository's QR code.
+
+These are support arrangements, not attribution. They do not change the
+ownership, authorship, review responsibility or upstream lineage recorded
+above, and they do not make Freebuff or Qoder a sponsor, endorser or maintainer
+of AI10M.
+
 ## Provenance
 
 The repository-level provenance map is [`PROVENANCE.md`](PROVENANCE.md). It
 links this attribution to exact commits, source tags and Agentic Brain records
-without changing the upstream README. The map is committed on this branch in
-the same commit as this link, so the reference resolves in the branch tree.
+without changing the upstream README. The map and this link were introduced
+together in `7becac4`; later revisions update the map on the same branch, so the
+reference resolves in the branch tree.
