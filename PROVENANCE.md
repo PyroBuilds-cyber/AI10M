@@ -1,18 +1,10 @@
 # AI10M Provenance Map
 
-> **Upstream copy:** this map accompanies the documentation-only contribution to
-> `artemyarulin/AI10M`. It describes the separate
-> `PyroBuilds-cyber/AI10M` fork and its
-> `webscale-intelligence/windows-support` branch at `8e81ab5`; it does not
-> describe this upstream repository's `main` and does not add the Windows
-> implementation to it. The fork's documentation
-> [PR #1](https://github.com/PyroBuilds-cyber/AI10M/pull/1) merged at
-> `bd16494b99b96b36e7bf5156078ec79f4f222f9e`; this upstream pull request adds
-> only `SUPPORT.md`, `CREDITS.md`, this map and the donation QR code.
-
 This is the human-readable, repository-level provenance map for the
-`PyroBuilds-cyber/AI10M` fork, branch
-`webscale-intelligence/windows-support`.
+Windows-native implementation and documentation contributed to AI10M from the
+`PyroBuilds-cyber/AI10M` fork branch
+`webscale-intelligence/windows-support`. It is included with that implementation
+in this pull request.
 
 It complements, and does not replace, the Agentic Brain. The Brain remains the
 persistent, searchable provenance store; this file is the reviewable index for
@@ -46,20 +38,12 @@ new local commits on top of them and are not pushed at the time of writing.
 | Branch | `webscale-intelligence/windows-support` |
 | Upstream | `artemyarulin/AI10M` |
 | Upstream baseline | `ee88d8a2a77b9b43ecd7b16c42a2fdfd3d3ee714` |
-| Published fork HEAD (at map time) | `c34e1f28575bf8324e41900be1fd00bd4396b857` (verified 2026-12-06) |
-| Map state (at `8e81ab5`) | Three documentation commits local (`a82cc33`, `928bbc3`, this correction pass); published head was `c34e1f2` |
+| Published fork HEAD | `c34e1f28575bf8324e41900be1fd00bd4396b857` (verified 2026-12-06) |
+| Map state | Three documentation commits local (`a82cc33`, `928bbc3`, this correction pass); published head is `c34e1f2` |
 | Map version | 9 |
 | Last verified | 2026-12-06 |
 | Map scope | Fork contributions relative to upstream; current branch and relevant history |
 | Root README | Byte-for-byte identical to upstream; not modified by this map |
-
-**Post-merge state (2026-12-07):** Fork PR #1 merged the three documentation
-commits into `webscale-intelligence/windows-support` at merge commit
-`bd16494b99b96b36e7bf5156078ec79f4f222f9e` (author **PyroLif Studio**). The
-branch head is now `bd16494`, the fork-only history is **21 commits** relative
-to `upstream/main`, and the merged tree is identical to `8e81ab5`. The
-`c34e1f2` published-head value, the 20-commit count and the other `8e81ab5`
-figures above are map-time values.
 
 The map was verified from the actual Git object database, the published remote
 branch, GitHub metadata, `CREDITS.md`, and the Agentic Brain records indexed in
@@ -198,10 +182,10 @@ roles. The fork does not imply that PyroLif/Pyrolift Studio created AI10M.
 | Metric | Value |
 |---|---:|
 | Upstream files inherited unchanged | 39 |
-| Files added by the branch (at `8e81ab5`) | 19 |
+| Files added by the branch | 19 |
 | Upstream files modified by the branch | 0 |
-| Current HEAD tree files (at `8e81ab5`) | 58 |
-| Branch commits relative to upstream (at `8e81ab5`) | 20 |
+| Current HEAD tree files | 58 |
+| Branch commits relative to upstream | 20 |
 
 The 20 branch commits include 19 implementation/documentation commits by
 Buffy/Codebuff and one historical research/tagging commit by WebScale

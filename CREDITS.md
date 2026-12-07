@@ -1,22 +1,19 @@
 # Credits and acknowledgements
 
-This document records attribution for the AI10M fork maintained at
-`PyroBuilds-cyber/AI10M` and for the work on the
-`webscale-intelligence/windows-support` branch. It is kept separate from
-[`README.md`](README.md), which remains identical to the upstream README.
-
-> **Upstream copy:** this attribution accompanies the documentation-only
-> contribution to `artemyarulin/AI10M`. It records the separate
-> `PyroBuilds-cyber/AI10M` fork and its Windows branch. The Windows
-> implementation is **not** part of this pull request.
+This document records attribution for AI10M and for the Windows-native
+contribution in this pull request, developed on the
+`PyroBuilds-cyber/AI10M` fork's `webscale-intelligence/windows-support` branch.
+It is kept separate from [`README.md`](README.md), which remains identical to
+the upstream README.
 
 ## Project ownership and development
 
-**PyroBuilds-cyber** is the project owner and holds responsibility for the
-direction, review and release of this fork and its Windows support work: the
-native Windows x86_64 backends, lifecycle hardening, tests, bounded soak
-verification, documentation, and the `webscale-intelligence/windows-support`
-branch. Commit authorship is recorded separately below.
+**PyroBuilds-cyber** maintains the PyroBuilds-cyber fork and holds
+responsibility for the direction, review and release of its Windows support
+work: the native Windows x86_64 backends, lifecycle hardening, tests, bounded
+soak verification, documentation, and the
+`webscale-intelligence/windows-support` branch. Commit authorship is recorded
+separately below.
 
 The upstream project is
 [`artemyarulin/AI10M`](https://github.com/artemyarulin/AI10M), created and
@@ -34,22 +31,18 @@ review, test design, and documentation. It provided AI-assisted development
 capabilities; it did not independently develop or author the project, and it is
 not the project owner.
 
-PyroBuilds-cyber retains responsibility for the project's design decisions,
-review, changes, and released code.
+PyroBuilds-cyber retains responsibility for the Windows contribution's design
+decisions, review, changes, and released code.
 
 ## Repository history and execution
 
-Commit metadata records execution separately from ownership. Every non-merge
-fork commit on this branch except the historical tag pass is authored by
-**Buffy** with a Codebuff co-author line in the commit message; the historical
-research/tag pass `985be9c` is authored by **WebScale Intelligence**. The only
-merge commit in the fork-only history, `bd16494b99b96b36e7bf5156078ec79f4f222f9e`
-from fork PR #1, is authored by **PyroLif Studio**; its tree is identical to
-the documentation head `8e81ab5`. [`PROVENANCE.md`](PROVENANCE.md) records the
-resulting branch head and commit counts. This section records who executed
-those commits. It does not transfer project ownership, review responsibility or
-upstream authorship, and it does not attribute the AI model to either
-identity.
+Commit metadata records execution separately from ownership. Every fork commit
+on the source branch except the historical tag pass is authored by **Buffy** with a
+Codebuff co-author line in the commit message; the historical research/tag
+pass `985be9c` is authored by **WebScale Intelligence**. This section records
+who executed those commits. It does not transfer project ownership, review
+responsibility or upstream authorship, and it does not attribute the AI model
+to either identity.
 
 ## Independent agentic tooling organisation
 
@@ -73,10 +66,10 @@ corporate structure.
 
 ## Supporting the project
 
-[`SUPPORT.md`](SUPPORT.md) explains what the fork's Windows implementation
-currently does, how to build and test it, how to report problems, and the
-optional ways to support continued development: referral links for Freebuff
-Desktop and Qoder, or a PayPal donation through the repository's QR code.
+[`SUPPORT.md`](SUPPORT.md) explains what this Windows implementation currently
+does, how to build and test it, how to report problems, and the optional ways to
+support continued development: referral links for Freebuff Desktop and Qoder,
+or a PayPal donation through the repository's QR code.
 
 These are support arrangements, not attribution. They do not change the
 ownership, authorship, review responsibility or upstream lineage recorded

@@ -8,19 +8,13 @@ three proof-of-concept stages — an LFI runtime, a userland pre-emptive schedul
 and a dense webserver — documented in a three-part article series linked from
 its README.
 
-The **PyroBuilds-cyber fork** carries this work on its
+This contribution adds a **Windows-native x86_64 implementation** of those
+ideas as a separate Rust crate under [`poc/windows-native/`](poc/windows-native/).
+It was developed on the PyroBuilds-cyber fork's
 [`webscale-intelligence/windows-support`](https://github.com/PyroBuilds-cyber/AI10M/tree/webscale-intelligence/windows-support)
-branch as a **Windows-native x86_64 implementation** of those ideas: a
-separate Rust crate under
-[`poc/windows-native/`](https://github.com/PyroBuilds-cyber/AI10M/tree/webscale-intelligence/windows-support/poc/windows-native).
-It is an independent experiment, not a port of the complete upstream
+branch. It is an independent experiment, not a port of the complete upstream
 implementation: the upstream ARM64/Linux guests, the QEMU/HVF harness and the
 kernel-bypass network experiments remain Linux-only and unchanged.
-
-> **Upstream copy:** this document accompanies a documentation-only
-> contribution. The Windows implementation it describes is **not** part of this
-> upstream pull request; it remains on the fork branch linked above. All
-> `poc/windows-native/` links below point to that branch.
 
 This page explains what currently works, how to build, test and contribute, and
 the optional ways to support continued development: two AI development platforms
@@ -101,21 +95,19 @@ upstream code, tags and build contract stay intact.
 - QEMU/HVF harnesses and ARM64 guests are not ported.
 
 The authoritative detail lives in
-[`poc/windows-native/README.md`](https://github.com/PyroBuilds-cyber/AI10M/blob/webscale-intelligence/windows-support/poc/windows-native/README.md). Read it before
+[`poc/windows-native/README.md`](poc/windows-native/README.md). Read it before
 drawing conclusions from this summary.
 
 ## Build and experiment
 
 The implementation is a standalone crate at
-[`poc/windows-native/`](https://github.com/PyroBuilds-cyber/AI10M/tree/webscale-intelligence/windows-support/poc/windows-native).
-It needs Windows 10 or Windows 11 on x86_64 and Rust with the
-`x86_64-pc-windows-gnullvm` target (Rust 1.99.1 provides it, including the
-bundled `rust-lld`).
+[`poc/windows-native/`](poc/windows-native/). It needs Windows 10 or Windows 11
+on x86_64 and Rust with the `x86_64-pc-windows-gnullvm` target (Rust 1.99.1
+provides it, including the bundled `rust-lld`).
 
 The build entry point is
-[`poc/windows-native/build.ps1`](https://github.com/PyroBuilds-cyber/AI10M/blob/webscale-intelligence/windows-support/poc/windows-native/build.ps1).
-These commands run in a checkout of the fork branch above, where
-`poc/windows-native/` exists. From that repository root:
+[`poc/windows-native/build.ps1`](poc/windows-native/build.ps1). From the
+repository root:
 
 ```powershell
 cd poc/windows-native
@@ -158,11 +150,9 @@ cargo test --target $target --test windows_native extended_soak_suite -- --ignor
 ```
 
 If you only want to read the code, start with
-[`src/fibers.rs`](https://github.com/PyroBuilds-cyber/AI10M/blob/webscale-intelligence/windows-support/poc/windows-native/src/fibers.rs),
-[`src/scheduler.rs`](https://github.com/PyroBuilds-cyber/AI10M/blob/webscale-intelligence/windows-support/poc/windows-native/src/scheduler.rs)
-and
-[`src/webserver.rs`](https://github.com/PyroBuilds-cyber/AI10M/blob/webscale-intelligence/windows-support/poc/windows-native/src/webserver.rs);
-the three binaries
+[`src/fibers.rs`](poc/windows-native/src/fibers.rs),
+[`src/scheduler.rs`](poc/windows-native/src/scheduler.rs) and
+[`src/webserver.rs`](poc/windows-native/src/webserver.rs); the three binaries
 under `src/bin/` are thin CLI wrappers around them.
 
 ## Contributing
@@ -186,10 +176,10 @@ A useful report includes:
 
 ### Bug reports and compatibility problems
 
-Report Windows-specific problems on this fork, since upstream does not carry the
-Windows crate. The fork's GitHub issue tracker is the intended channel, but the
-Issues tab is currently disabled; if it remains unavailable, record the same
-details in a pull request description rather than dropping them.
+Report Windows-specific problems in the repository where you obtained the
+Windows crate. If this contribution has not been merged yet, use the
+PyroBuilds-cyber fork's GitHub issue tracker; if the Issues tab is unavailable,
+record the same details in a pull request description rather than dropping them.
 Upstream-only problems (the Linux PoCs, the ARM64 guests, the published
 articles) belong on
 [`artemyarulin/AI10M`](https://github.com/artemyarulin/AI10M).
@@ -217,8 +207,7 @@ including corrections to this file — are welcome.
 
 ### Following releases
 
-There is no release train yet. Watch the repository and the
-`webscale-intelligence/windows-support` branch for changes; the
+There is no release train yet. Watch the repository for changes; the
 [`PROVENANCE.md`](PROVENANCE.md) map records what each commit did and which
 claims are verifiable from Git.
 
@@ -507,8 +496,8 @@ AI10M is one project within a wider, evolving open-source development effort.
 These are the repositories involved today:
 
 - **AI10M** —
-  <https://github.com/PyroBuilds-cyber/AI10M/tree/webscale-intelligence/windows-support>.
-  The Windows-native support work documented in this repository: three small
+  <https://github.com/artemyarulin/AI10M>.
+  The Windows-native support work documented in this contribution: three small
   Rust backends that bring the upstream dense-context, scheduling and webserver
   ideas to native Windows APIs, with tests and stated limits.
 - **Obscura Improved** —
