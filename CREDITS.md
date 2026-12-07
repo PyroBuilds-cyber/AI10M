@@ -25,11 +25,13 @@ does not claim authorship of that upstream work.
 
 ## AI-assisted engineering
 
-**DeepSeek V4.1 Flash** is the AI model used to assist the engineering,
-development, and implementation workflow, including implementation support,
-review, test design, and documentation. It provided AI-assisted development
-capabilities; it did not independently develop or author the project, and it is
-not the project owner.
+The project states that **DeepSeek V4.1 Flash** was the AI model used to assist
+the engineering, development, and implementation workflow, including
+implementation support, review, test design, and documentation. It provided
+AI-assisted development capabilities; it did not independently develop or author
+the project, and it is not the project owner. This model attribution is
+project-stated; repository metadata and the Agentic Brain records do not
+independently name the model.
 
 PyroBuilds-cyber retains responsibility for the Windows contribution's design
 decisions, review, changes, and released code.
@@ -47,10 +49,10 @@ to either identity.
 
 ## Independent agentic tooling organisation
 
-**MuroAXO** is an independent organisation/entity, separate from
-PyroBuilds-cyber, the Codebuff team, and DeepSeek V4.1 Flash. It developed the
-in-house agentic tooling used during the development workflow: workflow
-infrastructure for coordinating tasks, context, and engineering work.
+The project states that **MuroAXO** is an independent organisation/entity,
+separate from PyroBuilds-cyber, the Codebuff team, and DeepSeek V4.1 Flash. It
+developed the in-house agentic tooling used during the development workflow:
+workflow infrastructure for coordinating tasks, context, and engineering work.
 
 “In-house” here records that MuroAXO developed this tooling itself rather than
 supplying a third-party agentic framework. It does not describe MuroAXO as a
@@ -62,20 +64,21 @@ AI10M project and did not independently author the Windows implementation. The
 AI model is credited separately to DeepSeek V4.1 Flash, and implementation work
 is attributed separately to the Codebuff team in the repository history.
 
-No claim is made here about MuroAXO's legal incorporation status, ownership, or
-corporate structure.
+This organisational and tooling attribution is project-stated. No claim is made
+here about MuroAXO's legal incorporation status, ownership, or corporate
+structure, and the repository does not independently verify its tooling mapping.
 
-## Supporting the project
+## Supporting the fork's Windows work
 
 [`SUPPORT.md`](SUPPORT.md) explains what this Windows implementation currently
 does, how to build and test it, how to report problems, and the optional ways to
-support continued development: referral links for Freebuff Desktop and Qoder,
-or a PayPal donation through the repository's QR code.
+support the PyroBuilds-cyber fork's Windows work: referral links for Freebuff
+Desktop and Qoder, or a PayPal donation through the fork's QR code.
 
-These are support arrangements, not attribution. They do not change the
-ownership, authorship, review responsibility or upstream lineage recorded
-above, and they do not make Freebuff or Qoder a sponsor, endorser or maintainer
-of AI10M.
+These routes support the fork, not Artem Yarulin or upstream AI10M. They are not
+endorsed by Artem or upstream, and they do not change the ownership, authorship,
+review responsibility or upstream lineage recorded above. They also do not make
+Freebuff or Qoder a sponsor, endorser or maintainer of AI10M.
 
 ## Provenance
 

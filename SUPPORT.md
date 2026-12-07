@@ -1,4 +1,4 @@
-# Supporting AI10M
+# Supporting the AI10M Windows contribution
 
 AI10M is a research project built around one deliberately extreme question: how
 many Codex-CLI-style agent processes can a single machine host? The upstream
@@ -17,32 +17,40 @@ implementation: the upstream ARM64/Linux guests, the QEMU/HVF harness and the
 kernel-bypass network experiments remain Linux-only and unchanged.
 
 This page explains what currently works, how to build, test and contribute, and
-the optional ways to support continued development: two AI development platforms
-whose referral links may support the work, and a voluntary PayPal donation.
-None of them is required to use, build or contribute to any of these projects.
+the optional ways to support the PyroBuilds-cyber Windows-support effort: two AI
+development platforms whose referral links may provide capacity to that fork, and
+a voluntary PayPal donation to that fork. None of them is required to use, build
+or contribute to any of these projects.
+
+The support routes on this page benefit the PyroBuilds-cyber fork's Windows work
+only. Artem Yarulin and upstream AI10M do not receive these referral rewards or
+donations and have not endorsed them. See
+[Independence and attribution](#independence-and-attribution).
 
 ## Ways to support this work
 
 | Option | What it is | Cost |
 | --- | --- | --- |
-| **[Join Freebuff through the project link](https://freebuff.com/?ref=ref-ba357e65-d9a0-4255-adbc-3b503cf8cb0f&via=rewards_link)** | Use a free AI development environment; if your signup qualifies under Freebuff's referral rules, the maintainer may receive additional usage rewards | Free to start; paid plans optional |
+| **[Join Freebuff through the project link](https://freebuff.com/?ref=ref-ba357e65-d9a0-4255-adbc-3b503cf8cb0f&via=rewards_link)** | Use a free AI development environment; if your signup qualifies under Freebuff's referral rules, PyroBuilds-cyber (the fork owner) may receive additional usage rewards | Free to start; paid plans optional |
 | **[Join Qoder through the project link](https://qoder.com/activities?referral_code=EkK0VZZRZz9fGSCzemIV2N20ii0RCeCA)** | Use an agentic coding platform; a qualifying first subscription can produce Credits for both sides under Qoder's campaign terms | Free tier and trial; paid plans optional |
-| **[PayPal donation](#paypal-donations)** | A direct, voluntary contribution toward development, testing, maintenance and infrastructure | Whatever you choose |
+| **[PayPal donation](#paypal-donations)** | A direct, voluntary contribution to the PyroBuilds-cyber Windows-support effort (not upstream AI10M) for development, testing, maintenance and infrastructure | Whatever you choose |
 | **Build, test and report** | Run the Windows crate on your hardware and report what breaks | Free, and the most useful thing for this branch |
 
 ## Why this work needs support
 
-AI10M is unfunded research code. The Windows branch is maintained in spare time,
+Upstream AI10M is unfunded research code. The Windows-support branch in the
+PyroBuilds-cyber fork is maintained in spare time,
 and the costs are ordinary but real: machines and Windows installations to test
 against, build and experiment infrastructure, and the hours spent writing code,
 tests, documentation and reviews. Testing a native port is the expensive part —
 one machine covers one Windows build, one CPU generation and one toolchain
 combination.
 
-Donations help pay for that capacity, and referral rewards can add usage capacity
-for the tools used to build and test. Support is not tied to influence over the
-technical direction, and access is not gated: the code, tests and documentation
-remain public regardless of whether anyone uses a referral link or donates.
+Donations to the fork help pay for that capacity, and referral rewards can add
+usage capacity for the tools used to build and test. Support is not tied to
+influence over the fork's technical direction, and access is not gated: the code,
+tests and documentation remain public regardless of whether anyone uses a
+referral link or donates.
 
 ## Current technical status
 
@@ -262,8 +270,8 @@ Official links:
 
 ## Supporting development through Freebuff
 
-You can support this work indirectly by joining Freebuff through the project's
-referral link:
+You can support the fork's Windows work indirectly by joining Freebuff through the
+fork's referral link:
 
 > **[Start with Freebuff →](https://freebuff.com/?ref=ref-ba357e65-d9a0-4255-adbc-3b503cf8cb0f&via=rewards_link)**
 
@@ -293,16 +301,18 @@ additional rewards under Freebuff's referral programme. Depending on the account
 and the programme's current rules, those rewards can take the form of additional
 sessions or usage allowances.
 
-Eligibility is decided by Freebuff, not by this project. At the time of writing
+Eligibility is decided by Freebuff, not by PyroBuilds-cyber or this fork. At
+the time of writing
 the rules require the new account to sign up with a GitHub account at least four
 months old and to actually use the service — creating an account alone is not
 enough — and reward amounts, eligibility and limits can change. No fixed reward,
 amount or approval is promised here. Check Freebuff's current terms and the
 referral details shown in the product before relying on any reward.
 
-This is **indirect support**: it is capacity to do development work, not money
-paid to this project. It is not a donation, and nothing is transferred to the
-maintainer as cash.
+This is **indirect support**: it is capacity to do development work in the
+fork, not money paid to PyroBuilds-cyber or upstream AI10M. It is not a
+donation, and no cash is transferred to PyroBuilds-cyber, Artem Yarulin or the
+upstream project.
 
 ## Qoder
 
@@ -424,11 +434,12 @@ tasks. These are usage Credits for Qoder, not cash:
 
 ### What this is and is not
 
-This is an indirect way to support the work: if a referral qualifies, the
-maintainer may receive Qoder Credits that can be used for further development.
-It is **not** a donation, no money is transferred, and no reward is guaranteed —
-a registration alone earns nothing, and the campaign may end or change. Qoder is
-not funding this repository and has no involvement in it.
+This is an indirect way to support the fork's work: if a referral qualifies,
+PyroBuilds-cyber (the fork owner) may receive Qoder Credits that can be used for
+further development. It is **not** a donation, no money is transferred, and no
+reward is guaranteed — a registration alone earns nothing, and the campaign may
+end or change. Qoder is not funding upstream AI10M or the fork and has no
+involvement in either.
 
 ## How referral support helps more than one project
 
@@ -453,30 +464,32 @@ relevant projects.
 
 ## PayPal donations
 
-If you would rather contribute directly than use a referral link, this project
-accepts voluntary PayPal donations. The QR code below is the project's donation
-code.
+If you would rather contribute directly than use a referral link, the
+PyroBuilds-cyber fork accepts voluntary PayPal donations for its Windows-support
+work. The QR code below is the fork's donation code, not an upstream AI10M
+donation channel; Artem Yarulin does not receive these donations.
 
 ![PayPal donation QR code for AI10M](paypal/qr_code/donation_qr.webp)
 
 Scanning the code with the PayPal mobile app is intended to open the donation
-option, where you can choose an amount. Donations are **entirely voluntary**.
-They help cover ongoing development, testing on additional hardware and Windows
-builds, maintenance and the infrastructure used for builds and experiments.
-Nothing about the project depends on them: the code and documentation remain
-public either way.
+option for the fork's Windows-support work, where you can choose an amount.
+Donations are **entirely voluntary**. They help cover the fork's ongoing
+development, testing on additional hardware and Windows builds, maintenance and
+the infrastructure used for builds and experiments. Nothing about the fork's
+Windows work depends on them: the code and documentation remain public either
+way.
 
 The image is stored in the repository at
 [`paypal/qr_code/donation_qr.webp`](paypal/qr_code/donation_qr.webp) and is
 committed as supplied.
 
-No tax-deductibility is claimed or implied, and this project is not presented as
-a charity.
+No tax-deductibility is claimed or implied, and this donation route is not
+presented as a charity.
 
 ### If you cannot scan the code
 
-The image is the canonical donation path. Decoded, it contains a PayPal-managed
-link on `paypal.com` (`qrcodes/managed/61dbe85f-a49f-4401-93c0-4e45a68ca2c9`)
+The image is the canonical donation path for the fork. Decoded, it contains a
+PayPal-managed link on `paypal.com` (`qrcodes/managed/61dbe85f-a49f-4401-93c0-4e45a68ca2c9`)
 that is meant for the PayPal app; in a browser it currently redirects to
 PayPal's mobile-app page rather than a checkout form. Because no browser-visitable
 donation page has been verified, it is not published here as a clickable link.
@@ -564,6 +577,9 @@ the same ownership, maintainers or funding arrangements. In particular:
 - upstream AI10M was created and is maintained by **Artem Yarulin**; this fork
   does not claim authorship of that work;
 - **PyroBuilds-cyber** owns and directs this fork and the Windows support work;
+- the Freebuff and Qoder referral links and the PayPal QR support the
+  PyroBuilds-cyber fork's Windows work only; Artem Yarulin and upstream AI10M do
+  not receive those benefits and have not endorsed them;
 - commit execution, model assistance and independent agentic tooling are
   attributed separately, as recorded in [`CREDITS.md`](CREDITS.md);
 - Obscura Improved is a separate fork with its own upstream and history.
