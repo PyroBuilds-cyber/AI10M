@@ -31,8 +31,8 @@ donations and have not endorsed them. See
 
 | Option | What it is | Cost |
 | --- | --- | --- |
-| **[Join Freebuff through the project link](https://freebuff.com/?ref=ref-ba357e65-d9a0-4255-adbc-3b503cf8cb0f&via=rewards_link)** | Use a free AI development environment; if your signup qualifies under Freebuff's referral rules, PyroBuilds-cyber (the fork owner) may receive additional usage rewards | Free to start; paid plans optional |
-| **[Join Qoder through the project link](https://qoder.com/activities?referral_code=EkK0VZZRZz9fGSCzemIV2N20ii0RCeCA)** | Use an agentic coding platform; a qualifying first subscription can produce Credits for both sides under Qoder's campaign terms | Free tier and trial; paid plans optional |
+| **[Join Freebuff through the fork link](https://freebuff.com/?ref=ref-ba357e65-d9a0-4255-adbc-3b503cf8cb0f&via=rewards_link)** | Use a free AI development environment; if your signup qualifies under Freebuff's referral rules, PyroBuilds-cyber (the fork owner) may receive additional usage rewards | Free to start; paid plans optional |
+| **[Join Qoder through the fork link](https://qoder.com/activities?referral_code=EkK0VZZRZz9fGSCzemIV2N20ii0RCeCA)** | Use an agentic coding platform; a qualifying first subscription can produce Credits for both sides under Qoder's campaign terms | Free tier and trial; paid plans optional |
 | **[PayPal donation](#paypal-donations)** | A direct, voluntary contribution to the PyroBuilds-cyber Windows-support effort (not upstream AI10M) for development, testing, maintenance and infrastructure | Whatever you choose |
 | **Build, test and report** | Run the Windows crate on your hardware and report what breaks | Free, and the most useful thing for this branch |
 
